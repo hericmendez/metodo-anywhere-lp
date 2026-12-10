@@ -1,0 +1,56 @@
+@import "./tokens.css";
+@import "tailwindcss";
+
+/* Mapeia os tokens oficiais para os utilitários do Tailwind (ex.: bg-linho). */
+@theme inline {
+  --color-linho: var(--color-linho);
+  --color-areia: var(--color-areia);
+  --color-latte: var(--color-latte);
+  --color-cafe: var(--color-cafe);
+  --color-espresso: var(--color-espresso);
+  --color-girassol: var(--color-girassol);
+  --color-cereja: var(--color-cereja);
+  --font-title: var(--font-title);
+  --font-text: var(--font-text);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-linho);
+    color: var(--color-espresso);
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    /* Sem `overflow-x: hidden` global: ele mascara causas reais de overflow.
+       Problemas de largura devem ser corrigidos na origem (ver Fase 1, revisão). */
+  }
+
+  /* Foco visível em toda a aplicação (nunca remover sem substituto). */
+  :focus-visible {
+    outline: 3px solid var(--color-girassol);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-girassol);
+    color: var(--color-espresso);
+  }
+}
+
+/* Transições discretas; desativadas integralmente para quem prefere menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

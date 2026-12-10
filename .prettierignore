@@ -1,0 +1,15 @@
+dist
+coverage
+node_modules
+pnpm-lock.yaml
+*.pdf
+*.zip
+
+# Documentos históricos de especificação, preservados verbatim (cópia original
+# no ZIP de documentação da raiz). O Prettier só realinharia tabelas nesses
+# arquivos — alteração estética sem justificativa. Todo o restante do
+# projeto (src/, configs, README.md, DECISIONS.md) continua verificado.
+docs/DATA_CONTRACTS.md
+docs/GOOGLE_SHEETS_SETUP.md
+docs/PARTNER_WIZARD.md
+docs/PRODUCT_SPEC.md

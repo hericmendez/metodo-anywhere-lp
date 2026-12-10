@@ -1,0 +1,29 @@
+# Dependências e build
+node_modules/
+dist/
+dist-ssr/
+coverage/
+
+# Ambiente (exceção: apenas o modelo, sem valores)
+.env
+.env.*
+!.env.example
+
+# Materiais de referência locais — NÃO versionar (permanecem apenas no disco)
+Método Anywhere - Boas-vindas (M).pdf
+Manual de Marca - Thaissa Ribeiro.pdf
+Método Anywhere - Parceiros.pdf
+metodo-anywhere-documentacao.zip
+
+# Logs e temporários
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.local

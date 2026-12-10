@@ -1,0 +1,25 @@
+/*
+ * Tokens de identidade visual — Manual de Marca (Thaíssa Ribeiro, 2026).
+ * Fonte única dos HEX oficiais. Componentes NÃO devem usar hex diretamente.
+ *
+ * Proporção de uso (manual §06): Linho 45% · Areia 20% · Espresso 20% ·
+ * Café 7% · Girassol 4% · Latte 3% · Cereja 1%.
+ * Texto: Espresso sobre fundo claro; Linho sobre fundo escuro.
+ */
+:root {
+  --color-linho: #f5efe6;
+  --color-areia: #e6d9c6;
+  --color-latte: #c4a484;
+  --color-cafe: #5a3e2e;
+  --color-espresso: #2a1c15;
+  --color-girassol: #c1922f;
+  --color-cereja: #7b2323;
+
+  --font-title: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-text: "Roboto Semi Condensed", "Arial Narrow", Arial, sans-serif;
+
+  --radius-card: 1rem;
+  --touch-target-min: 2.75rem; /* 44px */
+
+  color-scheme: light;
+}
