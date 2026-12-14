@@ -1,6 +1,8 @@
 import { BadgeCheck, HandHeart, Scale } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Reveal } from "@/components/animations/Reveal";
+import { Stagger, StaggerItem } from "@/components/animations/Stagger";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -32,32 +34,37 @@ export function Transparency() {
     >
       <Container>
         <div className="flex flex-col gap-10 py-16 sm:py-24">
-          <SectionHeading
-            eyebrow="Transparência"
-            title={
-              <span id="transparencia-title">Claro desde o primeiro dia</span>
-            }
-          />
-          <ul className="grid gap-6 lg:grid-cols-3">
-            {points.map((point) => (
-              <li
-                key={point.title}
-                className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-linho p-6"
-              >
-                <point.icon
-                  aria-hidden="true"
-                  className="size-8 text-girassol"
-                  strokeWidth={1.5}
-                />
-                <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
-                  {point.title}
-                </h3>
-                <p className="text-cafe">
-                  {point.text ?? t("transparenciaPromessa")}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Transparência"
+              title={
+                <span id="transparencia-title">Claro desde o primeiro dia</span>
+              }
+            />
+          </Reveal>
+          <Stagger>
+            <ul className="grid gap-6 lg:grid-cols-3">
+              {points.map((point) => (
+                <StaggerItem
+                  as="li"
+                  key={point.title}
+                  className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-linho p-6"
+                >
+                  <point.icon
+                    aria-hidden="true"
+                    className="size-8 text-girassol"
+                    strokeWidth={1.5}
+                  />
+                  <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
+                    {point.title}
+                  </h3>
+                  <p className="text-cafe">
+                    {point.text ?? t("transparenciaPromessa")}
+                  </p>
+                </StaggerItem>
+              ))}
+            </ul>
+          </Stagger>
         </div>
       </Container>
     </section>

@@ -64,6 +64,28 @@
 }
 
 /*
+ * Fade inferior da Hero: do espresso predominante, por tons intermediários
+ * de café/latte, até a cor efetivamente renderizada pela próxima seção
+ * (areia a 50% sobre o linho do body). Apenas tokens da marca.
+ */
+.hero-bottom-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 9rem;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-espresso) 42%, transparent) 42%,
+    color-mix(in srgb, var(--color-cafe) 38%, transparent) 68%,
+    color-mix(in srgb, var(--color-latte) 34%, transparent) 86%,
+    color-mix(in srgb, var(--color-areia) 50%, var(--color-linho)) 100%
+  );
+}
+
+/*
  * Superfície do painel administrativo da demo (refinamento §7): inversão da
  * paleta da marca — marrom escuro predominante (café→espresso), com os tons
  * claros reservados a texto e às superfícies secundárias dos cards (areia).
@@ -79,6 +101,19 @@
 
 .admin-sidebar-surface {
   background: color-mix(in srgb, var(--color-espresso) 82%, var(--color-cafe));
+}
+
+/*
+ * Superfícies dos cards administrativos (refinamento visual II): variações
+ * de marrom derivadas dos tokens da marca — principal (média) e secundária
+ * (mais escura). Latte permanece em bordas/divisórias; linho, nos textos.
+ */
+.admin-card {
+  background: color-mix(in srgb, var(--color-cafe) 58%, var(--color-espresso));
+}
+
+.admin-card-secondary {
+  background: color-mix(in srgb, var(--color-cafe) 32%, var(--color-espresso));
 }
 
 /* Transições discretas; desativadas integralmente para quem prefere menos movimento. */

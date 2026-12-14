@@ -249,14 +249,14 @@ function AdminNav(props: { active: TabId; onSelect: (tab: TabId) => void }) {
 
 function StatCard(props: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-5">
-      <p className="font-text text-sm font-medium tracking-wide text-cafe uppercase">
+    <div className="rounded-[var(--radius-card)] border border-latte/60 admin-card p-5">
+      <p className="font-text text-sm font-medium tracking-wide text-latte uppercase">
         {props.label}
       </p>
-      <p className="mt-2 font-title text-4xl font-medium text-espresso">
+      <p className="mt-2 font-title text-4xl font-medium text-linho">
         {props.value}
       </p>
-      <p className="mt-1 text-sm text-cafe">{props.hint}</p>
+      <p className="mt-1 text-sm text-linho/70">{props.hint}</p>
     </div>
   );
 }
@@ -314,11 +314,11 @@ function Overview(props: {
           hint={`${props.partners.filter((p) => p.status === "novo").length} aguardando avaliação (demo)`}
         />
       </div>
-      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
-        <h3 className="font-title text-2xl font-medium text-espresso">
+      <div className="rounded-[var(--radius-card)] border border-latte/60 admin-card p-6">
+        <h3 className="font-title text-2xl font-medium text-linho">
           Atividades recentes (demonstração)
         </h3>
-        <ul className="mt-3 flex list-disc flex-col gap-2 pl-6 text-cafe">
+        <ul className="mt-3 flex list-disc flex-col gap-2 pl-6 text-linho/80">
           <li>
             Novo parceiro demonstrativo cadastrado pelo Wizard (fictício).
           </li>
@@ -450,7 +450,7 @@ function ArticlesAdmin(props: {
 
       {editingId !== null && (
         <form
-          className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6"
+          className="admin-card-secondary flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/40 p-6"
           onSubmit={(event) => {
             event.preventDefault();
             props.setArticles((current) =>
@@ -469,13 +469,13 @@ function ArticlesAdmin(props: {
             props.say("Edição demonstrativa aplicada apenas nesta sessão.");
           }}
         >
-          <h3 className="font-title text-2xl font-medium text-espresso">
+          <h3 className="font-title text-2xl font-medium text-linho">
             Editar artigo (demonstração)
           </h3>
           <div>
             <label
               htmlFor="demo-art-titulo"
-              className="mb-1 block font-text text-sm font-medium text-cafe"
+              className="mb-1 block font-text text-sm font-medium text-latte"
             >
               Título
             </label>
@@ -490,7 +490,7 @@ function ArticlesAdmin(props: {
             <div>
               <label
                 htmlFor="demo-art-cat"
-                className="mb-1 block font-text text-sm font-medium text-cafe"
+                className="mb-1 block font-text text-sm font-medium text-latte"
               >
                 Categoria
               </label>
@@ -504,7 +504,7 @@ function ArticlesAdmin(props: {
             <div>
               <label
                 htmlFor="demo-art-status"
-                className="mb-1 block font-text text-sm font-medium text-cafe"
+                className="mb-1 block font-text text-sm font-medium text-latte"
               >
                 Status
               </label>
@@ -833,21 +833,21 @@ function PartnersAdmin(props: {
         {props.partners.map((partner) => (
           <li
             key={partner.id}
-            className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6"
+            className="admin-card-secondary flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/40 p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="font-title text-2xl font-medium text-espresso">
+              <h3 className="font-title text-2xl font-medium text-linho">
                 {partner.name}
               </h3>
               <span className="rounded-full bg-latte/50 px-3 py-1 font-text text-sm font-medium text-espresso">
                 {partner.status}
               </span>
             </div>
-            <p className="text-cafe">
+            <p className="text-linho/80">
               {partner.profession} · {partner.specialty} · {partner.contact}
             </p>
-            <p className="text-cafe">{partner.proposal}</p>
-            <p className="text-sm text-cafe">
+            <p className="text-linho/80">{partner.proposal}</p>
+            <p className="text-sm text-linho/70">
               Disponibilidade: {partner.availability} · Interesse:{" "}
               {partner.interest} · Cadastro demo:{" "}
               {formatDemoDate(partner.registeredAt)}
@@ -855,7 +855,7 @@ function PartnersAdmin(props: {
             <div className="max-w-xs">
               <label
                 htmlFor={`status-${partner.id}`}
-                className="mb-1 block font-text text-sm font-medium text-cafe"
+                className="mb-1 block font-text text-sm font-medium text-latte"
               >
                 Situação da avaliação (demo)
               </label>
@@ -934,8 +934,8 @@ function AnalyticsAdmin() {
         />
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
-        <h3 className="font-title text-2xl font-medium text-espresso">
+      <div className="rounded-[var(--radius-card)] border border-latte/60 admin-card p-6">
+        <h3 className="font-title text-2xl font-medium text-linho">
           Visualizações por dia
         </h3>
         <div
@@ -954,18 +954,18 @@ function AnalyticsAdmin() {
             />
           ))}
         </div>
-        <p className="mt-2 text-sm text-cafe">
+        <p className="mt-2 text-sm text-linho/70">
           Barras à esquerda = início do período; à direita = dias recentes
           (fictício).
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
-          <h3 className="font-title text-2xl font-medium text-espresso">
+        <div className="rounded-[var(--radius-card)] border border-latte/60 admin-card p-6">
+          <h3 className="font-title text-2xl font-medium text-linho">
             Páginas mais acessadas
           </h3>
-          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-cafe">
+          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-linho/80">
             {demoAnalytics.topPages.map((page) => (
               <li key={page.path}>
                 {page.label}{" "}
@@ -976,11 +976,11 @@ function AnalyticsAdmin() {
             ))}
           </ol>
         </div>
-        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
-          <h3 className="font-title text-2xl font-medium text-espresso">
+        <div className="rounded-[var(--radius-card)] border border-latte/60 admin-card p-6">
+          <h3 className="font-title text-2xl font-medium text-linho">
             Artigos mais lidos
           </h3>
-          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-cafe">
+          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-6 text-linho/80">
             {demoAnalytics.topArticles.map((article) => (
               <li key={article.title}>
                 {article.title}{" "}

@@ -1,5 +1,7 @@
 import { AlertTriangle, Megaphone, ShieldCheck, UserX } from "lucide-react";
 
+import { Reveal } from "@/components/animations/Reveal";
+import { Stagger, StaggerItem } from "@/components/animations/Stagger";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -39,30 +41,37 @@ export function Safety() {
     >
       <Container>
         <div className="flex flex-col gap-12 py-16 sm:py-24">
-          <SectionHeading
-            eyebrow="Golpe ou vaga?"
-            title={<span id="seguranca-title">Sua segurança vem primeiro</span>}
-            description="Vaga de verdade não cobra para você trabalhar. Desconfie se aparecer qualquer um destes sinais:"
-          />
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {warningSigns.map((sign) => (
-              <li
-                key={sign}
-                className="flex items-start gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-5"
-              >
-                <AlertTriangle
-                  aria-hidden="true"
-                  className="mt-0.5 size-6 shrink-0 text-cereja"
-                  strokeWidth={1.5}
-                />
-                <p className="text-cafe">{sign}</p>
-              </li>
-            ))}
-          </ul>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Golpe ou vaga?"
+              title={
+                <span id="seguranca-title">Sua segurança vem primeiro</span>
+              }
+              description="Vaga de verdade não cobra para você trabalhar. Desconfie se aparecer qualquer um destes sinais:"
+            />
+          </Reveal>
+          <Stagger>
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {warningSigns.map((sign) => (
+                <StaggerItem
+                  as="li"
+                  key={sign}
+                  className="flex items-start gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-5"
+                >
+                  <AlertTriangle
+                    aria-hidden="true"
+                    className="mt-0.5 size-6 shrink-0 text-cereja"
+                    strokeWidth={1.5}
+                  />
+                  <p className="text-cafe">{sign}</p>
+                </StaggerItem>
+              ))}
+            </ul>
+          </Stagger>
 
-          <div className="grid gap-8 border-t border-latte/70 pt-10 lg:grid-cols-3">
+          <Stagger className="grid gap-8 border-t border-latte/70 pt-10 lg:grid-cols-3">
             {guidelines.map((item) => (
-              <article key={item.title} className="flex flex-col gap-3">
+              <StaggerItem key={item.title} className="flex flex-col gap-3">
                 <item.icon
                   aria-hidden="true"
                   className="size-7 text-girassol"
@@ -72,9 +81,9 @@ export function Safety() {
                   {item.title}
                 </h3>
                 <p className="text-cafe">{item.text}</p>
-              </article>
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       </Container>
     </section>

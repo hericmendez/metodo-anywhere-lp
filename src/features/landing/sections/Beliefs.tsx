@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/animations/Reveal";
+import { Stagger, StaggerItem } from "@/components/animations/Stagger";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -29,28 +31,33 @@ export function Beliefs() {
     <section aria-labelledby="crencas-title" className="bg-linho">
       <Container>
         <div className="flex flex-col gap-12 py-16 sm:py-24">
-          <SectionHeading
-            eyebrow="Vamos por partes"
-            title={
-              <span id="crencas-title">
-                Home office não é bicho de sete cabeças
-              </span>
-            }
-            description="Algumas percepções sobre trabalho remoto afastam quem está começando. Outras, quando ajustadas, viram caminho."
-          />
-          <ul className="grid gap-8 sm:grid-cols-2">
-            {beliefs.map((item) => (
-              <li
-                key={item.myth}
-                className="flex flex-col gap-3 border-t-2 border-latte/70 pt-5"
-              >
-                <p className="font-title text-2xl leading-snug text-espresso italic">
-                  {item.myth}
-                </p>
-                <p className="text-lg text-cafe">{item.truth}</p>
-              </li>
-            ))}
-          </ul>
+          <Reveal>
+            <SectionHeading
+              eyebrow="Vamos por partes"
+              title={
+                <span id="crencas-title">
+                  Home office não é bicho de sete cabeças
+                </span>
+              }
+              description="Algumas percepções sobre trabalho remoto afastam quem está começando. Outras, quando ajustadas, viram caminho."
+            />
+          </Reveal>
+          <Stagger>
+            <ul className="grid gap-8 sm:grid-cols-2">
+              {beliefs.map((item) => (
+                <StaggerItem
+                  as="li"
+                  key={item.myth}
+                  className="flex flex-col gap-3 border-t-2 border-latte/70 pt-5"
+                >
+                  <p className="font-title text-2xl leading-snug text-espresso italic">
+                    {item.myth}
+                  </p>
+                  <p className="text-lg text-cafe">{item.truth}</p>
+                </StaggerItem>
+              ))}
+            </ul>
+          </Stagger>
         </div>
       </Container>
     </section>

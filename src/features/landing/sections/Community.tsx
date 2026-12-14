@@ -1,6 +1,8 @@
 import { Briefcase, MessagesSquare, Radio, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Reveal } from "@/components/animations/Reveal";
+import { Stagger, StaggerItem } from "@/components/animations/Stagger";
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
@@ -39,38 +41,43 @@ export function Community() {
     >
       <Container>
         <div className="flex flex-col gap-12 py-16 sm:py-24">
-          <SectionHeading
-            eyebrow="A comunidade"
-            title={
-              <span id="comunidade-title">
-                Tudo o que você precisa, num lugar só
-              </span>
-            }
-            description="Quatro pilares sustentam a participação gratuita na comunidade — sem custo para entrar, sem obrigação de contratar qualquer serviço."
-          />
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {pillars.map((pillar) => (
-              <li
-                key={pillar.title}
-                className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-linho p-6"
-              >
-                <pillar.icon
-                  aria-hidden="true"
-                  className="size-8 text-girassol"
-                  strokeWidth={1.5}
-                />
-                <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
-                  {pillar.title}
-                </h3>
-                <p className="text-cafe">
-                  {pillar.text ?? t("comunidadePreparacao")}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <div className="flex justify-center">
+          <Reveal>
+            <SectionHeading
+              eyebrow="A comunidade"
+              title={
+                <span id="comunidade-title">
+                  Tudo o que você precisa, num lugar só
+                </span>
+              }
+              description="Quatro pilares sustentam a participação gratuita na comunidade — sem custo para entrar, sem obrigação de contratar qualquer serviço."
+            />
+          </Reveal>
+          <Stagger>
+            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {pillars.map((pillar) => (
+                <StaggerItem
+                  as="li"
+                  key={pillar.title}
+                  className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-linho p-6"
+                >
+                  <pillar.icon
+                    aria-hidden="true"
+                    className="size-8 text-girassol"
+                    strokeWidth={1.5}
+                  />
+                  <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-cafe">
+                    {pillar.text ?? t("comunidadePreparacao")}
+                  </p>
+                </StaggerItem>
+              ))}
+            </ul>
+          </Stagger>
+          <Reveal delay={0.1} className="flex justify-center">
             <CommunityCta size="md" noteId="comunidade-cta-note" />
-          </div>
+          </Reveal>
         </div>
       </Container>
     </section>

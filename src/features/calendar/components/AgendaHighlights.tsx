@@ -1,5 +1,6 @@
 import { CalendarClock, Clock3, MapPin, RefreshCw } from "lucide-react";
 
+import { Reveal } from "@/components/animations/Reveal";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -43,11 +44,13 @@ export function AgendaHighlights() {
     <section id="agenda" aria-labelledby="agenda-title" className="bg-linho">
       <Container>
         <div className="flex flex-col gap-10 py-16 sm:py-24">
-          <SectionHeading
-            eyebrow="Agenda"
-            title={<span id="agenda-title">Próximos encontros</span>}
-            description="Os próximos encontros da comunidade nos próximos 30 dias. Toque em “Ver todos os eventos” para consultar a programação completa."
-          />
+          <Reveal>
+            <SectionHeading
+              eyebrow="Agenda"
+              title={<span id="agenda-title">Próximos encontros</span>}
+              description="Os próximos encontros da comunidade nos próximos 30 dias. Toque em “Ver todos os eventos” para consultar a programação completa."
+            />
+          </Reveal>
 
           {state === "loading" && (
             <div
