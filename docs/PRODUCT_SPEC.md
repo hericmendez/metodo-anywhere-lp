@@ -170,3 +170,5 @@ Não registrar respostas do Wizard, telefone, e-mail, links privados ou texto da
 ## 11. Fora de escopo
 
 Não construir sem nova aprovação: login, área de membros, banco de dados, CRM, pagamentos, reserva de vagas, gestão de capacidade, integração WhatsApp Business, disparos automáticos, chat, notificações, CMS próprio ou administração de parceiros.
+
+> **Nota histórica (pós-MVP):** esta lista descreve o escopo do MVP original das Fases 1–4. Após a apresentação à cliente, a evolução para uma plataforma (blog, portal de vagas, inscrições em eventos, gestão de parceiros e dashboard administrativo) foi aprovada como **visão futura** e está documentada separadamente como proposta — não implementada. Nada desta seção foi silenciosamente revogado: cada item novo exige decisão arquitetural própria (persistência, autenticação, e-mail, LGPD) antes da implementação.

@@ -18,8 +18,9 @@ Antes de planejar ou modificar o projeto:
 
 1. Leia este arquivo integralmente.
 2. Leia os documentos de `docs/` relevantes para a tarefa.
-3. Leia os três PDFs que o responsável pelo projeto colocará na raiz:
-   - `Método Anywhere - Boas-vindas (M).pdf`
+3. Leia os PDFs fornecidos pela cliente, mantidos **somente localmente** em `docs/user/` (pasta ignorada pelo Git — não versionar):
+   - `Método Anywhere - Boas-vindas (Homens).pdf`
+   - `Método Anywhere - Boas-vindas (Mulheres).pdf`
    - `Manual de Marca - Thaissa Ribeiro.pdf`
    - `Método Anywhere - Parceiros.pdf`
 4. Inspecione o repositório e suas configurações antes de propor mudanças.

@@ -4,9 +4,10 @@ Este documento separa conteúdo documentado, material necessário e dados que pr
 
 ## 1. PDFs de referência
 
-Manter na raiz do projeto:
+Manter somente localmente em `docs/user/` (pasta ignorada pelo Git — materiais da cliente, não versionar):
 
-- `Método Anywhere - Boas-vindas (M).pdf`
+- `Método Anywhere - Boas-vindas (Homens).pdf`
+- `Método Anywhere - Boas-vindas (Mulheres).pdf`
 - `Manual de Marca - Thaissa Ribeiro.pdf`
 - `Método Anywhere - Parceiros.pdf`
 

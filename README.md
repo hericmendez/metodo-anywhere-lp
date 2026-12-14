@@ -20,20 +20,20 @@ Este pacote contém a especificação inicial para desenvolver a landing page, o
 
 1. Copie `AGENTS.md` para a raiz do repositório.
 2. Copie `docs/` e `scripts/` para a raiz do projeto.
-3. Coloque os três PDFs de referência na raiz do projeto, preservando os nomes indicados em `AGENTS.md`.
+3. Mantenha os PDFs de referência da cliente somente localmente em `docs/user/` (pasta ignorada pelo Git), conforme `AGENTS.md`.
 4. Peça ao agente para executar primeiro a Fase 0 do roadmap. Não peça implementação antes da auditoria e da resolução dos bloqueadores.
 
 ## Estado das decisões
 
 O calendário está definido como uma grade interativa de 30 dias, com painel à direita no desktop e abaixo no mobile. O Wizard de cinco etapas foi aprovado como direção de produto. Telefone, links, preços, regras comerciais atuais, conteúdo final e provedor de hospedagem ainda precisam de confirmação.
 
-Este pacote é documentação de especificação. Não contém código de aplicação, credenciais, planilha real, implantação ou eventos reais.
+Este repositório contém a aplicação (Fases 1–4 implementadas localmente: landing page, agenda e Wizard), sem credenciais, sem planilha real conectada e sem implantação publicada — a integração externa da agenda ainda aguarda homologação com serviços reais.
 
 ---
 
 ## Desenvolvimento (Fase 1 — Fundação)
 
-A aplicação foi inicializada na raiz deste projeto: React 19 + TypeScript (strict) + Vite, Tailwind CSS, React Router, Lucide React e Zod. As rotas `/` e `/seja-parceiro` existem como placeholders da fundação; landing page completa, agenda e Wizard pertencem às fases seguintes.
+A aplicação foi inicializada na raiz deste projeto: React 19 + TypeScript (strict) + Vite, Tailwind CSS, React Router, Lucide React e Zod. A rota `/` é a landing page institucional completa (Fase 2, com a agenda da Fase 3) e `/seja-parceiro` é o Wizard de parceiros (Fase 4) — implementações locais, ainda sem homologação externa.
 
 ### Pré-requisitos
 
@@ -75,7 +75,7 @@ src/
   styles/       tokens.css (HEX oficiais) e globals.css (Tailwind + base)
   test/         setup do Vitest
 docs/           especificação técnica (preservada)
-scripts/        orientação do Google Apps Script (a implementar na fase da agenda)
+scripts/        Google Apps Script da agenda (Code.gs) e seu harness de testes
 ```
 
 Os PDFs de referência e o ZIP da documentação são **materiais locais ignorados pelo Git** (`.gitignore`) e não devem ser versionados.
@@ -86,3 +86,13 @@ Os PDFs de referência e o ZIP da documentação são **materiais locais ignorad
 pnpm test        # rotas, componentes fundamentais e validação de ambiente
 pnpm typecheck && pnpm lint && pnpm run build
 ```
+
+### Agenda (Fase 3)
+
+A seção de agenda consome `GET /api/events?from=AAAA-MM-DD&to=AAAA-MM-DD`.
+A lógica server-side vive em `server/events/` (portátil para o VPS futuro),
+o adaptador de homologação em `api/events.ts` (Vercel) e o cliente em
+`src/features/calendar/`. Variáveis **somente servidor**: ver `.env.example`
+e o passo a passo em `docs/GOOGLE_SHEETS_SETUP.md` §11. Sem essas variáveis
+ou sem `vercel dev`, o endpoint não responde em `vite dev/preview` e a
+agenda exibe seu estado de erro com retry — sem dados fictícios.

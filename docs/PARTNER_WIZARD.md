@@ -253,3 +253,27 @@ Não afirmar que a mensagem foi entregue ou recebida.
 - [ ] Respostas não são registradas em analytics/logs.
 - [ ] Fluxo testado em mobile e desktop.
 - [ ] Navegação por teclado e foco foram verificados.
+
+## 12. Implementação (Fase 4)
+
+Implementado em `src/features/partner-wizard/` (estado local, Zod por etapa +
+schema completo na revisão, sem persistência/banco/analytics):
+
+- Links profissionais e temas são coletados em textarea — **um item por
+  linha** (links: até 5, HTTPS ou `@usuário`; temas: até 10 × 160 caracteres)
+  — em vez de lista dinâmica de inputs, por simplicidade e acessibilidade.
+- A etapa 4 usa cards de rádio para interesse/formato e chips de checkbox
+  para dias/faixas. Nenhum preço é exibido ou coletado (D-006).
+- Na revisão, **dois consentimentos explícitos e não pré-marcados** são
+  exigidos antes de gerar a mensagem/link: (1) autorização de compartilhamento
+  pelo WhatsApp; (2) ciência das regras de proteção. **Textos provisórios**,
+  pendentes de redação final aprovada pela Thaíssa — esta implementação não
+  os apresenta como política definitiva.
+- A mensagem é montada somente após o schema completo validar **e** os dois
+  consentimentos serem marcados; “Enviar pelo WhatsApp” vira link
+  `wa.me` apenas nesse ponto. Sem `VITE_WHATSAPP_PHONE` válido, nenhum link
+  é gerado (nota de indisponibilidade na tela) e copiar continua disponível.
+- “Copiar mensagem” usa a Clipboard API com feedback `aria-live` de sucesso
+  ou falha honesta; copiar não limpa o formulário.
+- `relatedExperience` (campo opcional da etapa 3) foi acrescentado ao
+  contrato em `DATA_CONTRACTS.md`.

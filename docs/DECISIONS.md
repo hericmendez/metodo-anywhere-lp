@@ -81,3 +81,9 @@ Registro das decisões de produto e arquitetura estabelecidas até a preparaçã
 **Status:** implementado na Fase 1; valor pendente de confirmação.
 **Decisão:** o telefone público do WhatsApp é lido de `VITE_WHATSAPP_PHONE` (`.env.local`, fora do Git), normalizado para dígitos e validado (55 + DDD + número) por `src/config/env.ts` com Zod. Ausente/inválido ⇒ nenhum link `wa.me` é gerado.
 **Consequência:** nenhum número dos PDFs é copiado para código ou repositório.
+
+## D-013 — Wizard de parceiros implementado (Fase 4)
+
+**Status:** implementado na Fase 4; textos de consentimento provisórios.
+**Decisão:** estado local em React (sem persistência), validação Zod por etapa + schema completo na revisão, dois consentimentos explícitos não pré-marcados antes de gerar mensagem/link, Click to Chat via `src/config/env.ts` e botão "Copiar mensagem" com feedback acessível. Listas (links/temas) via textarea um-por-linha.
+**Consequência:** sem telefone configurado o envio fica indisponível na UI (cópia continua); textos de privacidade/regras aguardam aprovação final da Thaíssa para publicação.

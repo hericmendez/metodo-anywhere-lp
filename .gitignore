@@ -10,6 +10,8 @@ coverage/
 !.env.example
 
 # Materiais de referência locais — NÃO versionar (permanecem apenas no disco)
+# Pasta inteira da cliente: PDFs/PNG fornecidos, disponíveis só localmente.
+docs/user/
 Método Anywhere - Boas-vindas (M).pdf
 Manual de Marca - Thaissa Ribeiro.pdf
 Método Anywhere - Parceiros.pdf

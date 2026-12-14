@@ -1,39 +1,109 @@
-import { NavLink } from "react-router-dom";
+import { useState } from "react";
+import { Menu, X } from "lucide-react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { routes, site } from "@/config/site";
 
 import { Container } from "./Container";
 
-const linkClasses = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center px-3 font-text text-base tracking-wide transition-colors ${
-    isActive
-      ? "text-espresso underline decoration-girassol decoration-2 underline-offset-8"
-      : "text-cafe hover:text-espresso"
-  }`;
+const anchorLinks = [
+  { label: "Sobre", href: "#sobre" },
+  { label: "Comunidade", href: "#comunidade" },
+  { label: "Método", href: "#metodo" },
+  { label: "Agenda", href: "#agenda" },
+  { label: "Segurança", href: "#seguranca" },
+] as const;
 
 export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isHome = pathname === routes.home;
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <header className="border-b border-latte/50 bg-linho">
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-          <NavLink
+        <div className="flex items-center justify-between gap-4 py-3">
+          <Link
             to={routes.home}
+            onClick={closeMenu}
             className="font-title text-2xl leading-none font-medium text-espresso"
           >
             {site.name}
-          </NavLink>
+          </Link>
+
+          {/* Navegação desktop */}
           <nav
             aria-label="Navegação principal"
-            className="flex items-center gap-1"
+            className="hidden items-center gap-1 lg:flex"
           >
-            <NavLink to={routes.home} end className={linkClasses}>
-              Início
-            </NavLink>
-            <NavLink to={routes.partnerWizard} className={linkClasses}>
+            {anchorLinks.map((link) => (
+              <a
+                key={link.href}
+                href={isHome ? link.href : `${routes.home}${link.href}`}
+                className="inline-flex min-h-11 items-center px-3 font-text text-base tracking-wide text-cafe transition-colors hover:text-espresso"
+              >
+                {link.label}
+              </a>
+            ))}
+            <NavLink
+              to={routes.partnerWizard}
+              className={({ isActive }: { isActive: boolean }) =>
+                `inline-flex min-h-11 items-center px-3 font-text text-base tracking-wide transition-colors ${
+                  isActive
+                    ? "text-espresso underline decoration-girassol decoration-2 underline-offset-8"
+                    : "text-cafe hover:text-espresso"
+                }`
+              }
+            >
               Seja parceiro
             </NavLink>
           </nav>
+
+          {/* Botão do menu mobile */}
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-espresso transition-colors hover:bg-areia lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="menu-mobile"
+            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? (
+              <X aria-hidden="true" className="size-6" />
+            ) : (
+              <Menu aria-hidden="true" className="size-6" />
+            )}
+          </button>
         </div>
+
+        {/* Menu mobile */}
+        {menuOpen && (
+          <nav
+            id="menu-mobile"
+            aria-label="Navegação principal"
+            className="flex flex-col gap-1 border-t border-latte/50 py-4 lg:hidden"
+          >
+            {anchorLinks.map((link) => (
+              <a
+                key={link.href}
+                href={isHome ? link.href : `${routes.home}${link.href}`}
+                onClick={closeMenu}
+                className="inline-flex min-h-11 items-center px-3 font-text text-lg text-espresso transition-colors hover:bg-areia"
+              >
+                {link.label}
+              </a>
+            ))}
+            <NavLink
+              to={routes.partnerWizard}
+              onClick={closeMenu}
+              className="inline-flex min-h-11 items-center px-3 font-text text-lg text-espresso transition-colors hover:bg-areia"
+            >
+              Seja parceiro
+            </NavLink>
+          </nav>
+        )}
       </Container>
     </header>
   );

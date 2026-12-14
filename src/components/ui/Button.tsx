@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-type ButtonVariant = "primary" | "secondary" | "ghost";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "gold";
 type ButtonSize = "md" | "lg";
 
 interface BaseButtonProps {
@@ -17,13 +17,23 @@ interface NativeButtonProps
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className" | "children"> {
   /** Quando definido, renderiza um link do roteador em vez de `<button>`. */
   to?: undefined;
+  href?: undefined;
 }
 
 interface LinkButtonProps extends BaseButtonProps {
   to: string;
+  href?: undefined;
 }
 
-export type ButtonProps = NativeButtonProps | LinkButtonProps;
+/** Link externo (nova aba, com `noopener noreferrer`). */
+interface ExternalLinkButtonProps extends BaseButtonProps {
+  href: string;
+  to?: undefined;
+  "aria-describedby"?: string | undefined;
+}
+
+export type ButtonProps =
+  NativeButtonProps | LinkButtonProps | ExternalLinkButtonProps;
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
@@ -31,6 +41,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   secondary:
     "bg-transparent text-espresso border border-cafe hover:bg-areia disabled:border-latte disabled:text-cafe disabled:cursor-not-allowed",
   ghost: "bg-transparent text-cafe hover:bg-areia hover:text-espresso",
+  gold: "bg-girassol text-espresso hover:bg-latte disabled:bg-cafe disabled:text-linho disabled:cursor-not-allowed",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -46,6 +57,20 @@ export function Button(props: ButtonProps) {
   const classes =
     `${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`.trim();
 
+  if ("href" in props && props.href !== undefined) {
+    return (
+      <a
+        href={props.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={classes}
+        aria-describedby={props["aria-describedby"]}
+      >
+        {children}
+      </a>
+    );
+  }
+
   if ("to" in props && props.to !== undefined) {
     return (
       <Link to={props.to} className={classes}>
@@ -54,7 +79,7 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  const { to: _to, ...nativeProps } = props as NativeButtonProps;
+  const { to: _to, href: _href, ...nativeProps } = props as NativeButtonProps;
   return (
     <button
       type={nativeProps.type ?? "button"}

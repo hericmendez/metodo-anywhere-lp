@@ -18,10 +18,14 @@ function renderAt(path: string) {
 }
 
 describe("Rotas", () => {
-  it("renderiza a página inicial na raiz", async () => {
+  it("renderiza a landing page na raiz com um único H1", async () => {
     const { container } = renderAt("/");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(
-      screen.getByRole("heading", { name: "Método Anywhere" }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: /O caminho até o seu home office/,
+      }),
     ).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
@@ -34,11 +38,23 @@ describe("Rotas", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it("expõe navegação entre as duas rotas no cabeçalho", () => {
+  it("expõe navegação por âncoras e para /seja-parceiro no cabeçalho", () => {
     renderAt("/");
-    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Sobre" })).toHaveAttribute(
       "href",
-      "/",
+      "#sobre",
+    );
+    expect(screen.getByRole("link", { name: "Comunidade" })).toHaveAttribute(
+      "href",
+      "#comunidade",
+    );
+    expect(screen.getByRole("link", { name: "Método" })).toHaveAttribute(
+      "href",
+      "#metodo",
+    );
+    expect(screen.getByRole("link", { name: "Segurança" })).toHaveAttribute(
+      "href",
+      "#seguranca",
     );
     expect(screen.getByRole("link", { name: "Seja parceiro" })).toHaveAttribute(
       "href",

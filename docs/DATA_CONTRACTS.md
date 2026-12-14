@@ -183,6 +183,7 @@ export interface PartnerApplication {
   professionalLinks: string[];
   presentation: string;
   proposedTopics: string[];
+  relatedExperience?: string; // opcional (etapa 3 do Wizard) — acrescentado na Fase 4
   partnershipInterest: PartnershipInterest;
   preferredFrequency: string;
   availableDays: string[];
@@ -222,3 +223,17 @@ Deve permanecer server-side:
 - credenciais e tokens, caso uma integração futura realmente exija.
 
 Nunca usar prefixo `VITE_` para segredos.
+
+## 9. Códigos de erro do endpoint (Fase 3)
+
+| HTTP | `error.code` | Quando |
+|---|---|---|
+| 400 | `INVALID_RANGE` | `from`/`to` ausentes, malformados, inexistentes, invertidos ou intervalo > 31 dias |
+| 502 | `EVENT_SOURCE_UNAVAILABLE` | Apps Script inacessível, sem configuração server-side ou erro interno da fonte |
+| 502 | `EVENT_SOURCE_INVALID_RESPONSE` | Resposta da fonte fora do contrato público |
+| 500 | `INTERNAL_ERROR` | Falha inesperada do proxy (sem detalhes internos na resposta) |
+
+Estados temporais derivados no cliente (não fazem parte do contrato):
+`upcoming`, `ongoing` ("Acontecendo agora"), `ended` (oculto no painel).
+A classificação usa a data+hora civis de `America/Sao_Paulo` no momento da
+exibição e é recalculada a cada minuto/retorno à aba, sem nova consulta.

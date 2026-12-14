@@ -1,29 +1,35 @@
 # Google Apps Script — agenda Método Anywhere
 
-Este diretório é reservado ao código de publicação da agenda. O script ainda não está implementado: primeiro deve ser feita a prova técnica documentada em `docs/GOOGLE_SHEETS_SETUP.md`.
+Implementação somente-leitura da API de eventos, consumida pelo proxy
+server-side (`/api/events`). Arquitetura completa em
+`docs/GOOGLE_SHEETS_SETUP.md` (§11) e contrato em `docs/DATA_CONTRACTS.md`.
 
-## Responsabilidade
+## Arquivo
 
-Publicar uma API JSON somente leitura a partir da aba `Eventos` da planilha. O endpoint deve:
+- `Code.gs` — única fonte do script. `doGet` valida o segredo compartilhado
+  (`SHARED_SECRET` nas Script Properties) **antes** de ler a planilha, lê
+  apenas a aba `Eventos`, publica somente linhas `status=publicado` válidas,
+  normaliza datas (`AAAA-MM-DD`) e horários (`HH:mm`), ordena por data/hora,
+  aplica cache de ~5 minutos (`CacheService`) e devolve somente os campos
+  públicos do contrato.
 
-- validar parâmetros `from` e `to`;
-- ler e verificar os cabeçalhos;
-- filtrar `status=publicado`;
-- validar os campos públicos;
-- filtrar o intervalo solicitado;
-- ordenar por data e horário;
-- converter para o contrato de `docs/DATA_CONTRACTS.md`;
-- retornar somente dados aprovados para publicação.
+## Configuração resumida
 
-## Restrições
+1. Planilha com abas `Eventos` (cabeçalhos exatos do contrato) e `LEIA-ME`.
+2. Apps Script → Settings → Time zone: `America/Sao_Paulo` — e o fuso da
+   **planilha** também em `America/Sao_Paulo` (Arquivo → Configurações →
+   Fuso horário). Os dois precisam coincidir para datas/horas digitadas
+   serem formatadas no fuso de negócio. A leitura usa `getValues()`
+   (valores tipados), portanto Thaíssa digita datas/horas normalmente numa
+   planilha pt-BR — não é preciso formatar células como texto puro.
+3. Script Properties → `SHARED_SECRET` (valor aleatório; nunca versionar).
+4. Deploy → Web App: "Execute as: Me", "Who has access: Anyone".
+5. No proxy: `GOOGLE_APPS_SCRIPT_URL` (URL `/exec`) e
+   `GOOGLE_APPS_SCRIPT_SECRET` (mesmo valor), somente no servidor.
 
-- Não implementar operações de escrita.
-- Não expor campos privados.
-- Não aceitar HTML executável.
-- Não assumir que a planilha está publicamente editável.
-- Não armazenar credenciais no código cliente.
-- Não implantar sobre a planilha real sem autorização.
+## Restrições preservadas
 
-## Configuração futura
-
-A implantação deverá usar o identificador da planilha de teste durante desenvolvimento. A URL do Web App e demais detalhes operacionais devem ser guardados em local de configuração apropriado. A publicação em produção exige validação das permissões e autorização da responsável pelo projeto.
+- Somente leitura: nenhuma rota de escrita/criação/exclusão.
+- Sem exposição de campos internos (status, notas, contatos, e-mails).
+- Sem credenciais no código, no bundle React ou neste repositório.
+- Homologar sempre em planilha de teste antes de ligar a planilha real.
