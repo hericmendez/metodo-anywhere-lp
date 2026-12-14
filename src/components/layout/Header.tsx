@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Languages, Menu, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { routes, site } from "@/config/site";
+import { useLanguagePreferenceOptional } from "@/i18n/language-context";
 
 import { Container } from "./Container";
 
@@ -14,7 +15,21 @@ const anchorLinks = [
   { label: "Segurança", href: "#seguranca" },
 ] as const;
 
+const demoLinks = [
+  { label: "Blog", to: routes.blog },
+  { label: "Vagas", to: routes.jobs },
+  { label: "Eventos (demo)", to: routes.demoEvents },
+  { label: "Entrar na demonstração", to: routes.demoAdmin },
+] as const;
+
+const languageLabels = {
+  masculina: "Masculina",
+  feminina: "Feminina",
+  neutra: "Neutra",
+} as const;
+
 export function Header() {
+  const language = useLanguagePreferenceOptional();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const isHome = pathname === routes.home;
@@ -59,6 +74,33 @@ export function Header() {
             >
               Seja parceiro
             </NavLink>
+            {demoLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }: { isActive: boolean }) =>
+                  `inline-flex min-h-11 items-center px-3 font-text text-base tracking-wide transition-colors ${
+                    isActive
+                      ? "text-espresso underline decoration-girassol decoration-2 underline-offset-8"
+                      : "text-cafe hover:text-espresso"
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <button
+              type="button"
+              onClick={() => language?.openChooser()}
+              className="inline-flex min-h-11 items-center gap-2 px-3 font-text text-base tracking-wide text-cafe transition-colors hover:text-espresso"
+              aria-label="Alterar versão de linguagem"
+            >
+              <Languages aria-hidden="true" className="size-5" />
+              Linguagem:{" "}
+              {language?.preference
+                ? languageLabels[language.preference]
+                : "escolher"}
+            </button>
           </nav>
 
           {/* Botão do menu mobile */}
@@ -102,6 +144,36 @@ export function Header() {
             >
               Seja parceiro
             </NavLink>
+            {demoLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                onClick={closeMenu}
+                className={({ isActive }: { isActive: boolean }) =>
+                  `inline-flex min-h-11 items-center px-3 font-text text-lg underline-offset-4 ${
+                    isActive
+                      ? "text-espresso underline decoration-girassol decoration-2"
+                      : "text-espresso"
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                language?.openChooser();
+                closeMenu();
+              }}
+              className="inline-flex min-h-11 items-center gap-2 px-3 text-left font-text text-lg text-espresso"
+            >
+              <Languages aria-hidden="true" className="size-5" />
+              Linguagem:{" "}
+              {language?.preference
+                ? languageLabels[language.preference]
+                : "escolher"}
+            </button>
           </nav>
         )}
       </Container>

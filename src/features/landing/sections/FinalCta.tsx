@@ -1,8 +1,11 @@
+import { useTranslation } from "react-i18next";
+
 import { Container } from "@/components/layout/Container";
 
 import { CommunityCta } from "../components/CommunityCta";
 
 export function FinalCta() {
+  const { t } = useTranslation();
   return (
     <section
       aria-labelledby="cta-final-title"
@@ -17,13 +20,11 @@ export function FinalCta() {
             id="cta-final-title"
             className="max-w-3xl font-title text-4xl leading-tight font-medium sm:text-6xl"
           >
-            Você não precisa descobrir tudo sozinho.
+            {t("fechamentoTitulo")}
           </h2>
           <span aria-hidden="true" className="h-px w-16 bg-girassol" />
           <p className="max-w-2xl text-xl text-linho/85">
-            Entre para a comunidade gratuita, prepare-se passo a passo e
-            construa o caminho até o seu home office — com autonomia para
-            continuar sozinho depois.
+            {t("fechamentoParagrafo")}
           </p>
           <CommunityCta variant="gold" noteId="cta-final-note" />
           <p className="font-title text-2xl text-linho italic">

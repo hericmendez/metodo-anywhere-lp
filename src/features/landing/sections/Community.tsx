@@ -1,4 +1,5 @@
 import { Briefcase, MessagesSquare, Radio, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -24,11 +25,12 @@ const pillars = [
   {
     icon: MessagesSquare,
     title: "Conteúdo e conexões",
-    text: "Orientações práticas e uma rede de pessoas buscando o mesmo que você: chegar preparado à próxima oportunidade.",
+    text: null, // variante de linguagem via i18n: ver renderização abaixo
   },
 ] as const;
 
 export function Community() {
+  const { t } = useTranslation();
   return (
     <section
       id="comunidade"
@@ -60,7 +62,9 @@ export function Community() {
                 <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
                   {pillar.title}
                 </h3>
-                <p className="text-cafe">{pillar.text}</p>
+                <p className="text-cafe">
+                  {pillar.text ?? t("comunidadePreparacao")}
+                </p>
               </li>
             ))}
           </ul>

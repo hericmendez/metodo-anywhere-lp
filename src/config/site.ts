@@ -22,4 +22,11 @@ export const site = {
 export const routes = {
   home: "/",
   partnerWizard: "/seja-parceiro",
+  // Rotas da DEMONSTRAÇÃO da futura plataforma (branch demo) — dados fictícios.
+  blog: "/blog",
+  blogArticle: "/blog/:slug",
+  jobs: "/vagas",
+  jobDetail: "/vagas/:id",
+  demoEvents: "/eventos",
+  demoAdmin: "/demo-admin",
 } as const;

@@ -1,4 +1,5 @@
 import { BadgeCheck, HandHeart, Scale } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Container } from "@/components/layout/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -12,7 +13,7 @@ const points = [
   {
     icon: Scale,
     title: "Sem promessa de emprego",
-    text: "Não prometo emprego: prometo mostrar o caminho, com honestidade, e ajudar você a chegar preparado à próxima oportunidade.",
+    text: null, // variante de linguagem via i18n: ver renderização abaixo
   },
   {
     icon: HandHeart,
@@ -22,6 +23,7 @@ const points = [
 ] as const;
 
 export function Transparency() {
+  const { t } = useTranslation();
   return (
     <section
       id="transparencia"
@@ -50,7 +52,9 @@ export function Transparency() {
                 <h3 className="font-title text-2xl leading-snug font-medium text-espresso">
                   {point.title}
                 </h3>
-                <p className="text-cafe">{point.text}</p>
+                <p className="text-cafe">
+                  {point.text ?? t("transparenciaPromessa")}
+                </p>
               </li>
             ))}
           </ul>

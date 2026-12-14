@@ -1,4 +1,5 @@
 import { Briefcase, GraduationCap, HeartHandshake } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { Container } from "@/components/layout/Container";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
@@ -20,6 +21,7 @@ const facts = [
 ] as const;
 
 export function About() {
+  const { t } = useTranslation();
   return (
     <section id="sobre" aria-labelledby="sobre-title" className="bg-areia/50">
       <Container>
@@ -51,7 +53,7 @@ export function About() {
               ))}
             </ul>
             <p className="font-title text-2xl text-espresso italic">
-              “Você não precisa descobrir tudo sozinho.”
+              {t("sobreCitacao")}
             </p>
           </div>
         </div>
