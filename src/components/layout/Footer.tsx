@@ -1,8 +1,18 @@
+import { Languages } from "lucide-react";
+
 import { site } from "@/config/site";
+import { useLanguagePreferenceOptional } from "@/i18n/language-context";
 
 import { Container } from "./Container";
 
+const languageLabels = {
+  masculina: "Masculina",
+  feminina: "Feminina",
+  neutra: "Neutra",
+} as const;
+
 export function Footer() {
+  const language = useLanguagePreferenceOptional();
   const currentYear = new Intl.DateTimeFormat("pt-BR", {
     year: "numeric",
     timeZone: site.businessTimeZone,
@@ -16,9 +26,24 @@ export function Footer() {
             <p className="font-title text-2xl font-medium">{site.name}</p>
             <p className="mt-1 max-w-md text-linho/80">{site.tagline}</p>
           </div>
-          <p className="text-sm tracking-wide text-linho/70">
-            © {currentYear} {site.founder} · {site.founderRole}
-          </p>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <p className="text-sm tracking-wide text-linho/70">
+              © {currentYear} {site.founder} · {site.founderRole}
+            </p>
+            {/* Preferência de linguagem: acesso discreto no rodapé (refinamento da demo). */}
+            <button
+              type="button"
+              onClick={() => language?.openChooser()}
+              className="inline-flex min-h-11 items-center gap-2 font-text text-sm text-linho/70 underline-offset-4 transition-colors hover:text-linho hover:underline"
+              aria-label="Alterar versão de linguagem dos textos"
+            >
+              <Languages aria-hidden="true" className="size-4" />
+              Versão de linguagem:{" "}
+              {language?.preference
+                ? languageLabels[language.preference]
+                : "escolher"}
+            </button>
+          </div>
         </div>
       </Container>
     </footer>

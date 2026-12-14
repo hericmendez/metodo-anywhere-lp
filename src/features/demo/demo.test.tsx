@@ -110,9 +110,12 @@ describe("demo — personalização de linguagem (i18next)", () => {
     );
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // Antes da escolha, o conteúdo não é presumido/renderizado.
+    expect(screen.queryByText("Conteúdo")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Feminina" }));
 
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("feminina");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByText("Conteúdo")).toBeInTheDocument();
   });
 });

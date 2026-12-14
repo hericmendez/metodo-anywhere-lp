@@ -37,7 +37,6 @@ export function JobsListPage() {
   const [area, setArea] = useState("todas");
   const [company, setCompany] = useState("todas");
   const [role, setRole] = useState("todas");
-  const [modality, setModality] = useState("todas");
   const [fromDate, setFromDate] = useState("");
 
   const areas = useMemo(() => unique(demoJobs.map((job) => job.area)), []);
@@ -53,7 +52,6 @@ export function JobsListPage() {
       if (area !== "todas" && job.area !== area) return false;
       if (company !== "todas" && job.company !== company) return false;
       if (role !== "todas" && job.role !== role) return false;
-      if (modality !== "todas" && job.modality !== modality) return false;
       if (fromDate !== "" && job.publishedAt < fromDate) return false;
       if (normalized === "") return true;
       return [job.title, job.company, job.role, job.area, job.description]
@@ -61,7 +59,7 @@ export function JobsListPage() {
         .toLowerCase()
         .includes(normalized);
     });
-  }, [query, area, company, role, modality, fromDate]);
+  }, [query, area, company, role, fromDate]);
 
   return (
     <Container>
@@ -121,13 +119,6 @@ export function JobsListPage() {
             value={role}
             onChange={setRole}
             options={roles}
-          />
-          <FilterSelect
-            id="vaga-modalidade"
-            label="Modalidade"
-            value={modality}
-            onChange={setModality}
-            options={["Remoto", "Híbrido", "Presencial"]}
           />
           <div>
             <label

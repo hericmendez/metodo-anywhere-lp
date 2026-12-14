@@ -235,6 +235,32 @@ describe("PartnerWizardPage", () => {
     expect(screen.queryByText(/Mensagem copiada/)).toBeNull();
   });
 
+  it("abre a mensagem completa em modal, preservando os dados ao fechar", async () => {
+    envState.configured = true;
+    renderWizard();
+    await advanceToReview();
+
+    await userEvent.click(screen.getByLabelText(/Autorizo compartilhar/));
+    await userEvent.click(screen.getByLabelText(/Li e compreendo as regras/));
+    await userEvent.click(
+      screen.getByRole("button", { name: /Ver mensagem completa/ }),
+    );
+
+    const dialog = screen.getByRole("dialog", {
+      name: /Sua mensagem para a Thaíssa/,
+    });
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.textContent).toContain("Maria José Álvares");
+    expect(dialog.textContent).toContain(
+      "Enviei essas informações pelo formulário",
+    );
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // Fechar o modal não perde as respostas da revisão.
+    expect(screen.getByText("Maria José Álvares")).toBeInTheDocument();
+  });
+
   it("não persiste nem registra os dados do formulário", async () => {
     renderWizard();
     await fillStep1();

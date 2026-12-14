@@ -43,6 +43,44 @@
   }
 }
 
+/*
+ * Fundo da Hero (refinamento da demo): degradê marrom escuro da referência
+ * `docs/user/Papel_de_parede_Metodo_Anywhere_sem_foto.png` — brilho quente
+ * no canto superior direito escurecendo para espresso. Construído apenas
+ * com os tokens oficiais (café/espresso), sem HEX novo.
+ */
+.hero-brand-gradient {
+  background:
+    radial-gradient(
+      90% 75% at 88% 6%,
+      color-mix(in srgb, var(--color-cafe) 68%, var(--color-espresso)) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--color-cafe) 52%, var(--color-espresso)) 0%,
+      var(--color-espresso) 58%
+    );
+}
+
+/*
+ * Superfície do painel administrativo da demo (refinamento §7): inversão da
+ * paleta da marca — marrom escuro predominante (café→espresso), com os tons
+ * claros reservados a texto e às superfícies secundárias dos cards (areia).
+ * Tokens exclusivos deste contexto; a landing pública não é afetada.
+ */
+.admin-shell {
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--color-cafe) 62%, var(--color-espresso)) 0%,
+    var(--color-espresso) 46%
+  );
+}
+
+.admin-sidebar-surface {
+  background: color-mix(in srgb, var(--color-espresso) 82%, var(--color-cafe));
+}
+
 /* Transições discretas; desativadas integralmente para quem prefere menos movimento. */
 @media (prefers-reduced-motion: reduce) {
   *,

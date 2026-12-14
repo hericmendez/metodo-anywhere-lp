@@ -81,6 +81,9 @@ export function PartnerWizardPage() {
   const wizard = usePartnerWizard();
   const { step, values, isFinalStep } = wizard;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const messageTriggerRef = useRef<HTMLButtonElement>(null);
+  const messageModalHeadingRef = useRef<HTMLHeadingElement>(null);
+  const [messageModalOpen, setMessageModalOpen] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>({ status: "idle" });
 
   // A cada troca de etapa, o foco vai ao título — previsível, sem roubar contexto.
@@ -115,6 +118,30 @@ export function PartnerWizardPage() {
   const consentComplete =
     values.privacyNoticeAccepted && values.communityRulesAcknowledged;
   const canSend = consentComplete && wizard.application !== null;
+
+  const openMessageModal = () => {
+    if (!canSend) {
+      wizard.validateAll();
+      return;
+    }
+    setMessageModalOpen(true);
+  };
+
+  const closeMessageModal = () => {
+    setMessageModalOpen(false);
+    messageTriggerRef.current?.focus({ preventScroll: true });
+  };
+
+  // Modal da mensagem: foco inicial no título e fechamento com Escape.
+  useEffect(() => {
+    if (!messageModalOpen) return;
+    messageModalHeadingRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMessageModal();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [messageModalOpen]);
 
   return (
     <Container>
@@ -198,6 +225,16 @@ export function PartnerWizardPage() {
                     </Button>
 
                     <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        ref={messageTriggerRef}
+                        type="button"
+                        onClick={openMessageModal}
+                        aria-haspopup="dialog"
+                        aria-expanded={messageModalOpen}
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-girassol px-7 font-text text-lg font-medium text-espresso transition-colors hover:bg-latte"
+                      >
+                        Ver mensagem completa
+                      </button>
                       <Button
                         type="button"
                         variant="secondary"
@@ -259,29 +296,106 @@ export function PartnerWizardPage() {
                     </p>
                   )}
 
-                  <p
-                    id="copy-feedback"
-                    aria-live="polite"
-                    className="min-h-6 text-sm"
-                  >
-                    {copyState.status === "copied" && (
-                      <span className="font-medium text-espresso">
-                        Mensagem copiada. Cole no WhatsApp e envie quando
-                        quiser.
-                      </span>
-                    )}
-                    {copyState.status === "failed" && (
-                      <span className="font-medium text-cereja">
-                        Não foi possível copiar automaticamente. Selecione o
-                        texto da revisão e copie manualmente.
-                      </span>
-                    )}
-                  </p>
+                  {!messageModalOpen && (
+                    <p
+                      id="copy-feedback"
+                      aria-live="polite"
+                      className="min-h-6 text-sm"
+                    >
+                      {copyState.status === "copied" && (
+                        <span className="font-medium text-espresso">
+                          Mensagem copiada. Cole no WhatsApp e envie quando
+                          quiser.
+                        </span>
+                      )}
+                      {copyState.status === "failed" && (
+                        <span className="font-medium text-cereja">
+                          Não foi possível copiar automaticamente. Selecione o
+                          texto da revisão e copie manualmente.
+                        </span>
+                      )}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
           </fieldset>
         </form>
+
+        {messageModalOpen && wizard.message !== null && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/60 p-4"
+            role="presentation"
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mensagem-parceiro-titulo"
+              className="flex max-h-[90svh] w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-[var(--radius-card)] bg-linho p-6 shadow-xl sm:p-8"
+            >
+              <h2
+                id="mensagem-parceiro-titulo"
+                ref={messageModalHeadingRef}
+                tabIndex={-1}
+                className="font-title text-3xl leading-tight font-medium text-espresso outline-none"
+              >
+                Sua mensagem para a Thaíssa
+              </h2>
+              <p className="text-cafe">
+                Revise o texto completo abaixo. Nada foi enviado ainda: se
+                escolher continuar pelo WhatsApp, você confere e envia a
+                mensagem manualmente. Fechar volta ao formulário com suas
+                respostas preservadas.
+              </p>
+              <pre className="max-h-72 overflow-y-auto rounded-lg border border-latte bg-areia/50 p-4 font-text text-base whitespace-pre-wrap text-espresso">
+                {wizard.message}
+              </pre>
+              <p aria-live="polite" className="min-h-6 text-sm">
+                {copyState.status === "copied" && (
+                  <span className="font-medium text-espresso">
+                    Mensagem copiada. Cole no WhatsApp e envie quando quiser.
+                  </span>
+                )}
+                {copyState.status === "failed" && (
+                  <span className="font-medium text-cereja">
+                    Não foi possível copiar automaticamente. Selecione o texto
+                    acima e copie manualmente.
+                  </span>
+                )}
+              </p>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="button" variant="secondary" onClick={handleCopy}>
+                  <Copy aria-hidden="true" className="size-4" />
+                  Copiar mensagem
+                </Button>
+                {wizard.phoneConfigured && wizard.whatsappUrl !== null ? (
+                  <a
+                    href={wizard.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-espresso px-7 font-text text-lg font-medium text-linho transition-colors hover:bg-cafe"
+                  >
+                    <MessageCircle aria-hidden="true" className="size-5" />
+                    Enviar pelo WhatsApp
+                  </a>
+                ) : (
+                  <p className="text-sm text-cafe" role="note">
+                    O canal de envio pelo WhatsApp ainda não está disponível
+                    nesta fase — copie a mensagem acima para compartilhar quando
+                    o canal for publicado.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={closeMessageModal}
+                  className="inline-flex min-h-11 items-center px-3 font-text font-medium text-cafe underline-offset-4 hover:underline"
+                >
+                  Fechar e voltar ao formulário
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </Container>
   );

@@ -70,8 +70,8 @@ function LanguageChooserModal(props: {
           prefere?
         </h2>
         <p className="mt-3 font-text text-base text-cafe">
-          É só a versão dos textos — você pode alterar quando quiser, no botão
-          “Linguagem” do topo da página.
+          É só a versão dos textos — você pode alterar quando quiser, na opção
+          “Versão de linguagem” no rodapé da página.
         </p>
         <div
           className="mt-6 flex flex-col gap-3"
@@ -134,6 +134,23 @@ export function LanguagePreferenceProvider({
 
   const openChooser = useCallback(() => setChooserOpen(true), []);
   const closeChooser = useCallback(() => setChooserOpen(false), []);
+
+  // Primeira visita (sem preferência salva): o conteúdo NÃO é renderizado
+  // antes da escolha — nenhuma variante é presumida silenciosamente e não
+  // há flash de texto na versão errada. O modal é a única coisa na tela.
+  if (preference === null) {
+    return (
+      <LanguagePreferenceContext.Provider
+        value={{ preference, setPreference, openChooser }}
+      >
+        <LanguageChooserModal
+          preference={null}
+          onSelect={setPreference}
+          onClose={null}
+        />
+      </LanguagePreferenceContext.Provider>
+    );
+  }
 
   return (
     <LanguagePreferenceContext.Provider

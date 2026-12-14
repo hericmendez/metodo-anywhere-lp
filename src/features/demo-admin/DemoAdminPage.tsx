@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { inputClassName } from "@/features/blog/BlogPages";
 import {
@@ -46,26 +46,110 @@ export function DemoAdminPage() {
     useState<DemoRegistration[]>(demoRegistrations);
   const [partners, setPartners] = useState<DemoPartner[]>(demoPartners);
   const [notice, setNotice] = useState<string | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
   const say = (message: string) => setNotice(message);
 
+  const selectTab = (next: TabId) => {
+    setTab(next);
+    setDrawerOpen(false);
+  };
+
+  // Drawer mobile: foco inicial no botão de fechar e fechamento com Escape.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    drawerCloseRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
+
   return (
-    <Container>
-      <div className="flex flex-col gap-8 py-10 sm:py-14">
+    <div className="admin-shell flex min-h-svh flex-col lg:flex-row">
+      {/* Sidebar fixa (desktop) */}
+      <aside
+        aria-label="Navegação do painel administrativo"
+        className="admin-sidebar-surface sticky top-0 hidden h-svh w-72 shrink-0 flex-col gap-8 overflow-y-auto border-r border-latte/25 p-6 lg:flex"
+      >
+        <AdminBrand />
+        <AdminNav active={tab} onSelect={selectTab} />
+      </aside>
+
+      {/* Barra superior (mobile) + drawer */}
+      <div className="admin-sidebar-surface flex items-center justify-between gap-3 border-b border-latte/25 px-4 py-3 lg:hidden">
+        <p className="font-title text-xl font-medium text-linho">
+          Método Anywhere{" "}
+          <span className="font-text text-sm tracking-wide text-latte uppercase">
+            Painel demo
+          </span>
+        </p>
+        <button
+          type="button"
+          aria-expanded={drawerOpen}
+          aria-controls="demo-admin-drawer"
+          aria-label={
+            drawerOpen
+              ? "Fechar navegação do painel"
+              : "Abrir navegação do painel"
+          }
+          onClick={() => setDrawerOpen((current) => !current)}
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-linho transition-colors hover:bg-linho/10"
+        >
+          {drawerOpen ? (
+            <X aria-hidden="true" className="size-6" />
+          ) : (
+            <Menu aria-hidden="true" className="size-6" />
+          )}
+        </button>
+      </div>
+      {drawerOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Fechar navegação do painel"
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 z-40 bg-espresso/70 lg:hidden"
+          />
+          <aside
+            id="demo-admin-drawer"
+            aria-label="Navegação do painel administrativo"
+            className="admin-sidebar-surface fixed inset-y-0 left-0 z-50 flex w-72 flex-col gap-6 overflow-y-auto border-r border-latte/25 p-6 lg:hidden"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <AdminBrand compact />
+              <button
+                ref={drawerCloseRef}
+                type="button"
+                aria-label="Fechar navegação do painel"
+                onClick={() => setDrawerOpen(false)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-linho transition-colors hover:bg-linho/10"
+              >
+                <X aria-hidden="true" className="size-6" />
+              </button>
+            </div>
+            <AdminNav active={tab} onSelect={selectTab} />
+          </aside>
+        </>
+      )}
+
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-1 flex-col gap-8 px-4 py-10 sm:px-8 sm:py-14">
         <header className="flex flex-col gap-3">
-          <p className="font-text text-sm font-medium tracking-[0.3em] text-cafe uppercase">
+          <p className="font-text text-sm font-medium tracking-[0.3em] text-latte uppercase">
             Área administrativa · demonstração
           </p>
-          <h1 className="font-title text-4xl leading-tight font-medium text-espresso sm:text-5xl">
+          <h1 className="font-title text-4xl leading-tight font-medium text-linho sm:text-5xl">
             Painel Método Anywhere
           </h1>
-          <p className="max-w-3xl text-lg text-cafe">
+          <p className="max-w-3xl text-lg text-linho/80">
             Prévia navegável do futuro painel de gestão. Todos os dados são
             fictícios; nenhuma ação aqui publica, salva ou envia qualquer coisa
             de verdade.{" "}
             <Link
               to="/"
-              className="font-medium text-espresso underline-offset-4 hover:underline"
+              className="font-medium text-girassol underline-offset-4 hover:underline"
             >
               Voltar ao site
             </Link>
@@ -75,32 +159,11 @@ export function DemoAdminPage() {
         {notice !== null && (
           <p
             role="status"
-            className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-cafe"
+            className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-linho/85"
           >
             {notice}
           </p>
         )}
-
-        <nav aria-label="Seções do painel demonstrativo">
-          <ul className="flex flex-wrap gap-2">
-            {tabs.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  aria-current={tab === item.id ? "page" : undefined}
-                  onClick={() => setTab(item.id)}
-                  className={
-                    tab === item.id
-                      ? "min-h-11 rounded-full bg-espresso px-5 font-text font-medium text-linho"
-                      : "min-h-11 rounded-full border border-latte bg-transparent px-5 font-text font-medium text-espresso transition-colors hover:bg-areia"
-                  }
-                >
-                  {item.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
 
         {tab === "visao-geral" && (
           <Overview
@@ -136,7 +199,49 @@ export function DemoAdminPage() {
         )}
         {tab === "analytics" && <AnalyticsAdmin />}
       </div>
-    </Container>
+    </div>
+  );
+}
+
+function AdminBrand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="font-title text-2xl leading-none font-medium text-linho">
+        Método Anywhere
+      </p>
+      <p
+        className={`font-text tracking-[0.25em] text-girassol uppercase ${
+          compact ? "text-xs" : "text-sm"
+        }`}
+      >
+        Painel administrativo · demo
+      </p>
+    </div>
+  );
+}
+
+function AdminNav(props: { active: TabId; onSelect: (tab: TabId) => void }) {
+  return (
+    <nav aria-label="Seções do painel demonstrativo">
+      <ul className="flex flex-col gap-1">
+        {tabs.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              aria-current={props.active === item.id ? "page" : undefined}
+              onClick={() => props.onSelect(item.id)}
+              className={
+                props.active === item.id
+                  ? "flex min-h-11 w-full items-center rounded-lg bg-linho px-4 text-left font-text font-medium text-espresso"
+                  : "flex min-h-11 w-full items-center rounded-lg px-4 text-left font-text font-medium text-linho/80 transition-colors hover:bg-linho/10 hover:text-linho"
+              }
+            >
+              {item.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -144,7 +249,7 @@ export function DemoAdminPage() {
 
 function StatCard(props: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-5">
+    <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-5">
       <p className="font-text text-sm font-medium tracking-wide text-cafe uppercase">
         {props.label}
       </p>
@@ -171,7 +276,7 @@ function Overview(props: {
     <section aria-labelledby="demo-visao-title" className="flex flex-col gap-6">
       <h2
         id="demo-visao-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Visão geral
       </h2>
@@ -209,7 +314,7 @@ function Overview(props: {
           hint={`${props.partners.filter((p) => p.status === "novo").length} aguardando avaliação (demo)`}
         />
       </div>
-      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6">
+      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
         <h3 className="font-title text-2xl font-medium text-espresso">
           Atividades recentes (demonstração)
         </h3>
@@ -225,7 +330,7 @@ function Overview(props: {
           </li>
         </ul>
       </div>
-      <p className="text-sm text-cafe">
+      <p className="text-sm text-linho/75">
         Na plataforma real, estes indicadores viriam das inscrições/parceiros
         persistidos e do Google Analytics — aqui são apenas ilustrações.
       </p>
@@ -261,18 +366,18 @@ function ArticlesAdmin(props: {
     >
       <h2
         id="demo-conteudo-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Conteúdos / Blog
       </h2>
-      <p className="text-cafe">
+      <p className="text-linho/80">
         Na versão real, os arquivos ficariam na pasta do Google Drive; aqui,
         editar/excluir muda só a memória desta página.
       </p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-latte font-text text-sm tracking-wide text-cafe uppercase">
+            <tr className="border-b border-latte/40 font-text text-sm tracking-wide text-latte uppercase">
               <th scope="col" className="py-3 pr-4">
                 Título
               </th>
@@ -296,20 +401,20 @@ function ArticlesAdmin(props: {
                 key={article.id}
                 className="border-b border-latte/50 align-top"
               >
-                <td className="py-3 pr-4 font-medium text-espresso">
+                <td className="py-3 pr-4 font-medium text-linho">
                   {article.title}
                 </td>
-                <td className="py-3 pr-4 text-cafe">{article.category}</td>
-                <td className="py-3 pr-4 text-cafe">
+                <td className="py-3 pr-4 text-linho/75">{article.category}</td>
+                <td className="py-3 pr-4 text-linho/75">
                   {formatDemoDate(article.publishedAt)}
                 </td>
-                <td className="py-3 pr-4 text-cafe">{article.status}</td>
+                <td className="py-3 pr-4 text-linho/75">{article.status}</td>
                 <td className="py-3">
                   <span className="flex flex-wrap gap-2">
                     {article.status === "publicado" && (
                       <Link
                         to={`/blog/${article.slug}`}
-                        className="font-medium text-espresso underline-offset-4 hover:underline"
+                        className="font-medium text-linho underline-offset-4 hover:underline"
                       >
                         Visualizar
                       </Link>
@@ -317,7 +422,7 @@ function ArticlesAdmin(props: {
                     <button
                       type="button"
                       onClick={() => startEdit(article)}
-                      className="font-medium text-espresso underline-offset-4 hover:underline"
+                      className="font-medium text-linho underline-offset-4 hover:underline"
                     >
                       Editar
                     </button>
@@ -345,7 +450,7 @@ function ArticlesAdmin(props: {
 
       {editingId !== null && (
         <form
-          className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6"
+          className="flex flex-col gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6"
           onSubmit={(event) => {
             event.preventDefault();
             props.setArticles((current) =>
@@ -448,14 +553,14 @@ function JobsAdmin(props: {
     <section aria-labelledby="demo-vagas-title" className="flex flex-col gap-6">
       <h2
         id="demo-vagas-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Vagas
       </h2>
       <div className="max-w-xs">
         <label
           htmlFor="demo-vagas-filtro"
-          className="mb-1 block font-text text-sm font-medium text-cafe"
+          className="mb-1 block font-text text-sm font-medium text-latte"
         >
           Filtrar por área
         </label>
@@ -476,7 +581,7 @@ function JobsAdmin(props: {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[720px] border-collapse text-left">
           <thead>
-            <tr className="border-b border-latte font-text text-sm tracking-wide text-cafe uppercase">
+            <tr className="border-b border-latte/40 font-text text-sm tracking-wide text-latte uppercase">
               <th scope="col" className="py-3 pr-4">
                 Vaga
               </th>
@@ -500,22 +605,22 @@ function JobsAdmin(props: {
           <tbody>
             {visible.map((job) => (
               <tr key={job.id} className="border-b border-latte/50 align-top">
-                <td className="py-3 pr-4 font-medium text-espresso">
+                <td className="py-3 pr-4 font-medium text-linho">
                   {job.title}
                 </td>
-                <td className="py-3 pr-4 text-cafe">{job.company}</td>
-                <td className="py-3 pr-4 text-cafe">
+                <td className="py-3 pr-4 text-linho/75">{job.company}</td>
+                <td className="py-3 pr-4 text-linho/75">
                   {formatDemoDate(job.publishedAt)}
                 </td>
-                <td className="py-3 pr-4 text-cafe">
+                <td className="py-3 pr-4 text-linho/75">
                   {formatDemoDate(job.deadline)}
                 </td>
-                <td className="py-3 pr-4 text-cafe">{job.status}</td>
+                <td className="py-3 pr-4 text-linho/75">{job.status}</td>
                 <td className="py-3">
                   {job.status === "aberta" ? (
                     <button
                       type="button"
-                      className="font-medium text-espresso underline-offset-4 hover:underline"
+                      className="font-medium text-linho underline-offset-4 hover:underline"
                       onClick={() => {
                         props.setJobs((current) =>
                           current.map((item) =>
@@ -532,7 +637,7 @@ function JobsAdmin(props: {
                       Encerrar vaga
                     </button>
                   ) : (
-                    <span className="text-cafe">—</span>
+                    <span className="text-linho/60">—</span>
                   )}
                 </td>
               </tr>
@@ -585,7 +690,7 @@ function EventsAdmin(props: {
     >
       <h2
         id="demo-eventos-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Eventos e inscrições
       </h2>
@@ -593,7 +698,7 @@ function EventsAdmin(props: {
         <div className="min-w-64 flex-1">
           <label
             htmlFor="demo-evento-select"
-            className="mb-1 block font-text text-sm font-medium text-cafe"
+            className="mb-1 block font-text text-sm font-medium text-latte"
           >
             Evento (demonstração)
           </label>
@@ -610,23 +715,23 @@ function EventsAdmin(props: {
             ))}
           </select>
         </div>
-        <Button variant="secondary" onClick={exportCsv}>
+        <Button variant="gold" onClick={exportCsv}>
           Exportar lista (CSV demo)
         </Button>
       </div>
-      <p className="text-cafe">
+      <p className="text-linho/80">
         {selectedEvent?.title} · {visible.length} inscrições na demonstração ·
         capacidade fictícia: {selectedEvent?.capacity}
       </p>
       {visible.length === 0 ? (
-        <p role="status" className="text-cafe">
+        <p role="status" className="text-linho/80">
           Nenhuma inscrição fictícia para este evento.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-latte font-text text-sm tracking-wide text-cafe uppercase">
+              <tr className="border-b border-latte/40 font-text text-sm tracking-wide text-latte uppercase">
                 <th scope="col" className="py-3 pr-4">
                   Participante (fictício)
                 </th>
@@ -650,16 +755,16 @@ function EventsAdmin(props: {
                   key={item.id}
                   className="border-b border-latte/50 align-top"
                 >
-                  <td className="py-3 pr-4 font-medium text-espresso">
+                  <td className="py-3 pr-4 font-medium text-linho">
                     {item.name}
                   </td>
-                  <td className="py-3 pr-4 text-cafe">{item.email}</td>
-                  <td className="py-3 pr-4 text-cafe">
+                  <td className="py-3 pr-4 text-linho/75">{item.email}</td>
+                  <td className="py-3 pr-4 text-linho/75">
                     {item.registeredAt.replace("T", " às ")}
                   </td>
-                  <td className="py-3 pr-4 text-cafe">{item.status}</td>
+                  <td className="py-3 pr-4 text-linho/75">{item.status}</td>
                   <td className="py-3">
-                    <label className="inline-flex min-h-11 items-center gap-2 font-text text-espresso">
+                    <label className="inline-flex min-h-11 items-center gap-2 font-text text-linho">
                       <input
                         type="checkbox"
                         checked={item.status === "presente"}
@@ -716,11 +821,11 @@ function PartnersAdmin(props: {
     >
       <h2
         id="demo-parceiros-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Parceiros interessados
       </h2>
-      <p className="text-cafe">
+      <p className="text-linho/80">
         Status abaixo são uma proposta visual para validação com a Thaíssa — não
         uma regra operacional definida. Contatos são fictícios.
       </p>
@@ -728,7 +833,7 @@ function PartnersAdmin(props: {
         {props.partners.map((partner) => (
           <li
             key={partner.id}
-            className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6"
+            className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="font-title text-2xl font-medium text-espresso">
@@ -795,13 +900,13 @@ function AnalyticsAdmin() {
     >
       <h2
         id="demo-analytics-title"
-        className="font-title text-3xl font-medium text-espresso"
+        className="font-title text-3xl font-medium text-linho"
       >
         Analytics
       </h2>
       <p
         role="note"
-        className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-cafe"
+        className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-linho/85"
       >
         {demoAnalytics.periodLabel}. Nenhuma integração com Google Analytics foi
         feita nesta etapa.
@@ -829,7 +934,7 @@ function AnalyticsAdmin() {
         />
       </div>
 
-      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6">
+      <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
         <h3 className="font-title text-2xl font-medium text-espresso">
           Visualizações por dia
         </h3>
@@ -856,7 +961,7 @@ function AnalyticsAdmin() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6">
+        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
           <h3 className="font-title text-2xl font-medium text-espresso">
             Páginas mais acessadas
           </h3>
@@ -871,7 +976,7 @@ function AnalyticsAdmin() {
             ))}
           </ol>
         </div>
-        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6">
+        <div className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/90 p-6">
           <h3 className="font-title text-2xl font-medium text-espresso">
             Artigos mais lidos
           </h3>
