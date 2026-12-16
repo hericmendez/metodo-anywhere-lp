@@ -20,7 +20,7 @@ describe("Rotas", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /O caminho até o seu home office/,
+        name: /Método\s*Anywhere/,
       }),
     ).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);

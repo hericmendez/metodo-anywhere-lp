@@ -49,7 +49,7 @@ function WizardProgress({ step }: { step: number }) {
             <li key={title} className="flex items-center gap-2">
               <span
                 aria-current={isCurrent ? "step" : undefined}
-                className={`flex size-8 items-center justify-center rounded-full border font-text text-sm font-semibold ${
+                className={`flex size-8 items-center justify-center rounded-full border font-text text-sm font-medium ${
                   isCurrent
                     ? "border-espresso bg-espresso text-linho"
                     : isDone
@@ -331,7 +331,7 @@ export function PartnerWizardPage() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="mensagem-parceiro-titulo"
-              className="flex max-h-[90svh] w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-[var(--radius-card)] bg-linho p-6 shadow-xl sm:p-8"
+              className="flex max-h-[90svh] w-full max-w-2xl flex-col gap-4 overflow-y-auto rounded-[var(--radius-card)] bg-linho p-6 shadow-[0_16px_48px_rgba(42,28,21,0.22)] sm:p-8"
             >
               <h2
                 id="mensagem-parceiro-titulo"

@@ -79,7 +79,7 @@ describe("Landing page", () => {
     const ctas = screen.getAllByRole("button", {
       name: /Entrar gratuitamente na comunidade/,
     });
-    expect(ctas.length).toBeGreaterThanOrEqual(3);
+    expect(ctas.length).toBeGreaterThanOrEqual(2);
     for (const cta of ctas) {
       expect(cta).toBeDisabled();
     }
@@ -89,7 +89,7 @@ describe("Landing page", () => {
     expect(
       screen.getAllByText(/link oficial da comunidade será publicado aqui/i)
         .length,
-    ).toBeGreaterThanOrEqual(3);
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it("abre e fecha o menu mobile com aria-expanded", async () => {

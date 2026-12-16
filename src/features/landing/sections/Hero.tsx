@@ -2,10 +2,21 @@ import { ArrowDown } from "lucide-react";
 
 import { Reveal } from "@/components/animations/Reveal";
 import { Container } from "@/components/layout/Container";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { site } from "@/config/site";
 
-import { CommunityCta } from "../components/CommunityCta";
-
+/**
+ * Hero reconstruída (Refinamento Visual III) como extensão digital do
+ * wallpaper oficial (`docs/user/Papel_de_parede...png`): pilha centrada,
+ * respiro amplo e poucos elementos — selo "Comunidade gratuita", título
+ * serifado bicolor (Linho + Girassol itálico), tagline, fio dourado,
+ * assinatura (🌻 placeholder temporário do símbolo até os arquivos
+ * oficiais chegarem) e um único CTA principal.
+ *
+ * O link secundário para a comunidade só aparece se `site.communityUrl`
+ * estiver configurado (hoje `null` — pendência da cliente; nenhum destino
+ * fictício é inventado). Conteúdo explicativo removido daqui já vive nas
+ * seções seguintes (Sobre/Comunidade).
+ */
 export function Hero() {
   return (
     <section
@@ -14,67 +25,80 @@ export function Hero() {
       className="hero-brand-gradient relative -mt-[68px]"
     >
       <Container className="relative z-10">
-        <div className="grid items-center gap-12 pt-[124px] pb-20 sm:pt-[148px] sm:pb-28 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          <div className="flex flex-col items-start gap-6">
-            <Reveal amount={0.6}>
-              <p className="font-text text-sm font-medium tracking-[0.3em] text-latte uppercase">
-                Comunidade gratuita · Método Anywhere
-              </p>
-            </Reveal>
-            <Reveal amount={0.6} delay={0.08}>
-              <h1
-                id="hero-title"
-                className="font-title text-5xl leading-[1.05] font-medium text-linho sm:text-6xl lg:text-7xl"
-              >
-                O caminho até o seu{" "}
-                <em className="text-girassol italic">home office</em>, um passo
-                de cada vez.
-              </h1>
-            </Reveal>
-            <Reveal amount={0.5} delay={0.16}>
-              <p className="max-w-xl text-xl text-linho/85">
-                O Método Anywhere é uma comunidade gratuita que ajuda você a
-                encontrar oportunidades de trabalho remoto e se preparar para os
-                processos seletivos — com vagas, contatos, encontros ao vivo e
-                orientação prática.
-              </p>
-            </Reveal>
-            <Reveal amount={0.5} delay={0.24}>
-              <p className="font-title text-2xl text-linho italic sm:text-3xl">
-                “Eu não entrego a vaga. Eu te mostro o caminho.”
-              </p>
-            </Reveal>
-            <Reveal amount={0.5} delay={0.32}>
-              <div className="flex flex-wrap items-start gap-4">
-                <CommunityCta variant="gold" noteId="hero-cta-note" />
-                <a
-                  href="#metodo"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-linho/70 px-7 font-text text-lg font-medium tracking-wide text-linho transition-colors hover:bg-linho/10"
-                >
-                  Conhecer o método
-                  <ArrowDown aria-hidden="true" className="size-5" />
-                </a>
-              </div>
-            </Reveal>
-          </div>
+        <div className="flex flex-col items-center gap-8 pt-[124px] pb-32 text-center sm:gap-10 sm:pt-[148px] sm:pb-44">
+          <Reveal amount={0.6}>
+            <p className="rounded-full border border-girassol/70 px-5 py-2 font-text text-xs font-medium tracking-[0.3em] text-girassol uppercase sm:text-sm">
+              Comunidade gratuita
+            </p>
+          </Reveal>
 
-          <Reveal amount={0.3} delay={0.15}>
-            <PhotoPlaceholder
-              label="Fotografia da Thaíssa em seu cantinho de trabalho"
-              aspect="portrait"
-              shape="arch"
-              className="mx-auto max-w-md lg:max-w-none"
-            />
+          <Reveal amount={0.6} delay={0.08}>
+            <h1
+              id="hero-title"
+              className="font-title text-6xl leading-[1.02] font-medium text-linho sm:text-7xl lg:text-8xl"
+            >
+              Método <em className="text-girassol italic">Anywhere</em>
+            </h1>
+          </Reveal>
+
+          <Reveal amount={0.5} delay={0.16}>
+            <p className="max-w-2xl text-lg text-linho/85 sm:text-xl">
+              {site.tagline}
+            </p>
+          </Reveal>
+
+          <Reveal amount={0.5} delay={0.22}>
+            <span aria-hidden="true" className="block h-px w-16 bg-girassol" />
+          </Reveal>
+
+          <Reveal amount={0.5} delay={0.28}>
+            <div className="flex items-center gap-3 text-left">
+              <span
+                aria-hidden="true"
+                className="text-3xl leading-none sm:text-4xl"
+              >
+                🌻
+              </span>
+              <div>
+                <p className="font-title text-2xl leading-tight font-medium text-linho sm:text-3xl">
+                  Thaíssa Ribeiro
+                </p>
+                <p className="font-text text-[0.65rem] font-medium tracking-[0.3em] text-latte uppercase sm:text-xs">
+                  Home office de verdade
+                </p>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal amount={0.5} delay={0.36}>
+            <div className="flex flex-col items-center gap-4">
+              <a
+                href="#metodo"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-girassol px-8 font-text text-lg font-medium tracking-wide text-espresso transition-colors hover:bg-latte"
+              >
+                Conhecer o método
+                <ArrowDown
+                  aria-hidden="true"
+                  className="size-5"
+                  strokeWidth={1.5}
+                />
+              </a>
+              {site.communityUrl !== null &&
+                site.communityUrl.trim() !== "" && (
+                  <a
+                    href={site.communityUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-text text-base text-linho/80 underline-offset-4 transition-colors hover:text-linho hover:underline"
+                  >
+                    Entrar para a comunidade gratuita
+                  </a>
+                )}
+            </div>
           </Reveal>
         </div>
       </Container>
-      {/*
-        Transição gradual Hero → próxima seção (refinamento visual II):
-        camada decorativa na base que sai do espresso da Hero, passa por
-        tons intermediários de café/latte e termina exatamente na cor de
-        fundo renderizada da próxima seção (areia 50% sobre o linho do body).
-        Absoluta e pointer-events-none: não altera alturas nem-layout.
-      */}
+      {/* Fade Hero → próxima seção (mantido do refinamento anterior). */}
       <div aria-hidden="true" className="hero-bottom-fade" />
     </section>
   );

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LogOut, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { BrandMark } from "@/components/layout/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { inputClassName } from "@/features/blog/BlogPages";
 import {
@@ -90,7 +91,7 @@ export function DemoAdminPage() {
       {/* Barra superior (mobile) + drawer */}
       <div className="admin-sidebar-surface flex items-center justify-between gap-3 border-b border-latte/25 px-4 py-3 lg:hidden">
         <p className="font-title text-xl font-medium text-linho">
-          Método Anywhere{" "}
+          <BrandMark name="Método Anywhere" />{" "}
           <span className="font-text text-sm tracking-wide text-latte uppercase">
             Painel demo
           </span>
@@ -108,9 +109,9 @@ export function DemoAdminPage() {
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-linho transition-colors hover:bg-linho/10"
         >
           {drawerOpen ? (
-            <X aria-hidden="true" className="size-6" />
+            <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
           ) : (
-            <Menu aria-hidden="true" className="size-6" />
+            <Menu aria-hidden="true" className="size-6" strokeWidth={1.5} />
           )}
         </button>
       </div>
@@ -136,7 +137,7 @@ export function DemoAdminPage() {
                 onClick={() => setDrawerOpen(false)}
                 className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-linho transition-colors hover:bg-linho/10"
               >
-                <X aria-hidden="true" className="size-6" />
+                <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
               </button>
             </div>
             <AdminNav
@@ -220,7 +221,7 @@ function AdminBrand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
       <p className="font-title text-2xl leading-none font-medium text-linho">
-        Método Anywhere
+        <BrandMark name="Método Anywhere" />
       </p>
       <p
         className={`font-text tracking-[0.25em] text-girassol uppercase ${
@@ -264,7 +265,7 @@ function AdminNav(props: {
           onClick={props.onLogout}
           className="mt-6 flex min-h-11 w-full items-center gap-2 rounded-lg border border-latte/30 px-4 text-left font-text font-medium text-linho/85 transition-colors hover:bg-linho/10 hover:text-linho"
         >
-          <LogOut aria-hidden="true" className="size-5" />
+          <LogOut aria-hidden="true" className="size-5" strokeWidth={1.5} />
           Sair da demonstração
         </button>
       )}
@@ -301,7 +302,7 @@ function DemoAdminLoginScreen(props: {
         <AdminBrand />
         <form
           onSubmit={handleSubmit}
-          className="admin-card mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] border border-latte/40 p-6 shadow-xl sm:p-8"
+          className="admin-card mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] border border-latte/40 p-6 shadow-[0_16px_48px_rgba(42,28,21,0.22)] sm:p-8"
           aria-describedby="demo-login-aviso"
         >
           <h1 className="font-title text-3xl font-medium text-linho">
@@ -558,7 +559,7 @@ function ArticlesAdmin(props: {
                           `Artigo “${article.title}” removido apenas da demonstração — nenhum arquivo real foi apagado.`,
                         );
                       }}
-                      className="font-medium text-cereja underline-offset-4 hover:underline"
+                      className="font-medium text-latte underline-offset-4 hover:text-linho hover:underline"
                     >
                       Excluir
                     </button>

@@ -55,7 +55,7 @@ function LanguageChooserModal(props: {
         role="dialog"
         aria-modal="true"
         aria-labelledby="linguagem-titulo"
-        className="w-full max-w-md rounded-[var(--radius-card)] bg-linho p-6 shadow-xl sm:p-8"
+        className="w-full max-w-md rounded-[var(--radius-card)] bg-linho p-6 shadow-[0_16px_48px_rgba(42,28,21,0.22)] sm:p-8"
       >
         <p className="font-text text-sm font-medium tracking-[0.3em] text-cafe uppercase">
           Método Anywhere

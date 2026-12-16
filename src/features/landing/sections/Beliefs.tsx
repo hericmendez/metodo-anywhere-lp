@@ -48,7 +48,7 @@ export function Beliefs() {
                 <StaggerItem
                   as="li"
                   key={item.myth}
-                  className="flex flex-col gap-3 border-t-2 border-latte/70 pt-5"
+                  className="flex flex-col gap-3 border-t border-latte/60 pt-5"
                 >
                   <p className="font-title text-2xl leading-snug text-espresso italic">
                     {item.myth}

@@ -96,7 +96,7 @@ export function TextField(props: TextFieldProps) {
         autoComplete={props.autoComplete}
         inputMode={props.inputMode}
         maxLength={props.maxLength}
-        className={`${inputClasses} ${props.error ? "border-cereja" : "border-latte"}`}
+        className={`${inputClasses} ${props.error ? "border-cafe" : "border-latte"}`}
       />
     </FieldShell>
   );
@@ -135,7 +135,7 @@ export function TextAreaField(props: TextAreaFieldProps) {
         aria-invalid={props.error ? true : undefined}
         aria-describedby={describedBy || undefined}
         maxLength={props.maxLength}
-        className={`${inputClasses} resize-y ${props.error ? "border-cereja" : "border-latte"}`}
+        className={`${inputClasses} resize-y ${props.error ? "border-cafe" : "border-latte"}`}
       />
       {props.showCounter && props.maxLength !== undefined && (
         <p id={`${props.id}-counter`} className="self-end text-xs text-cafe">

@@ -76,7 +76,7 @@ export function DemoEventsPage() {
                 <span
                   className={
                     demoEvent.occurrence === "agora"
-                      ? "rounded-full bg-cereja px-3 py-1 font-text text-sm font-medium text-linho"
+                      ? "rounded-full bg-espresso px-3 py-1 font-text text-sm font-medium text-linho"
                       : "rounded-full bg-latte/50 px-3 py-1 font-text text-sm font-medium text-espresso"
                   }
                 >

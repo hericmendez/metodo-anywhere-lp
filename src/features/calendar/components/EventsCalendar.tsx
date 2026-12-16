@@ -167,7 +167,7 @@ export function EventsCalendar() {
                         className={[
                           "relative flex h-12 flex-col items-center justify-center gap-1 rounded-lg font-text text-base transition-colors sm:h-14 sm:text-lg",
                           isSelected
-                            ? "bg-espresso font-semibold text-linho"
+                            ? "bg-espresso font-medium text-linho"
                             : "text-espresso hover:bg-areia",
                           isPreviewing
                             ? "bg-areia ring-2 ring-girassol ring-inset"
@@ -187,12 +187,12 @@ export function EventsCalendar() {
                           >
                             <span
                               className={`size-1.5 rounded-full ${
-                                isSelected ? "bg-girassol" : "bg-cereja"
+                                isSelected ? "bg-girassol" : "bg-cafe"
                               }`}
                             />
                             {dayEvents.length > 1 && (
                               <span
-                                className={`text-[10px] leading-none font-semibold ${
+                                className={`text-[10px] leading-none font-medium ${
                                   isSelected ? "text-linho" : "text-cafe"
                                 }`}
                               >
@@ -219,7 +219,7 @@ export function EventsCalendar() {
                 <p className="flex items-center gap-2 px-1 pt-4 text-sm text-cafe">
                   <span
                     aria-hidden="true"
-                    className="size-2 rounded-full bg-cereja"
+                    className="size-2 rounded-full bg-cafe"
                   />
                   Dia com encontro programado
                 </p>

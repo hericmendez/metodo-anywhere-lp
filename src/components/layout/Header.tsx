@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { routes, site } from "@/config/site";
 
+import { BrandMark } from "./BrandMark";
 import { Container } from "./Container";
 
 const anchorLinks = [
@@ -60,7 +61,7 @@ export function Header() {
             onClick={closeMenu}
             className="font-title text-2xl leading-none font-medium text-linho"
           >
-            {site.name}
+            <BrandMark name={site.name} />
           </Link>
 
           {/* Navegação desktop */}
@@ -116,9 +117,9 @@ export function Header() {
             onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? (
-              <X aria-hidden="true" className="size-6" />
+              <X aria-hidden="true" className="size-6" strokeWidth={1.5} />
             ) : (
-              <Menu aria-hidden="true" className="size-6" />
+              <Menu aria-hidden="true" className="size-6" strokeWidth={1.5} />
             )}
           </button>
         </div>

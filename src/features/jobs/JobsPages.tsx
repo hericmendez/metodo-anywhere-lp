@@ -15,7 +15,7 @@ import {
 const statusClasses: Record<DemoJobStatus, string> = {
   aberta: "bg-girassol/25 text-espresso",
   encerrada: "bg-areia text-cafe",
-  expirada: "bg-cereja/15 text-cereja",
+  expirada: "bg-latte/40 text-cafe",
 };
 
 export function JobStatusBadge({ status }: { status: DemoJobStatus }) {
