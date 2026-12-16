@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BlogListPage } from "@/features/blog/BlogPages";
 import { DemoAdminPage } from "@/features/demo-admin/DemoAdminPage";
 import { JobsListPage } from "@/features/jobs/JobsPages";
+import { AgendaHighlights } from "@/features/calendar/components/AgendaHighlights";
+import { getDemoFallbackCards } from "@/features/calendar/lib/agenda-cards";
 import i18n, { LANGUAGE_STORAGE_KEY } from "@/i18n";
 import { LanguagePreferenceProvider } from "@/i18n/LanguagePreference";
 
@@ -67,13 +69,46 @@ describe("demo — vagas (dados fictícios)", () => {
 });
 
 describe("demo — dashboard administrativo", () => {
-  it("mostra a visão geral e navega para Parceiros", async () => {
+  it("exibe o login mockado, rejeita credenciais erradas e aceita admin/admin", async () => {
     const user = userEvent.setup();
     renderPage(<DemoAdminPage />);
+
+    // Sem sessão: só a tela de login, sem o painel.
+    expect(screen.getByLabelText("Usuário")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Visualizações (30 dias)"),
+    ).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Usuário"), "admin");
+    await user.type(screen.getByLabelText("Senha"), "errada");
+    await user.click(
+      screen.getByRole("button", { name: /Entrar na demonstração/ }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(/incorretos/i);
+
+    await user.clear(screen.getByLabelText("Senha"));
+    await user.type(screen.getByLabelText("Senha"), "admin");
+    await user.click(
+      screen.getByRole("button", { name: /Entrar na demonstração/ }),
+    );
 
     expect(
       screen.getByText(/Área administrativa · demonstração/),
     ).toBeInTheDocument();
+    expect(
+      localStorage.getItem("metodo-anywhere:demo-admin-session"),
+    ).toBeTruthy();
+    // A senha nunca é persistida.
+    expect(
+      localStorage.getItem("metodo-anywhere:demo-admin-session"),
+    ).not.toContain("admin");
+  });
+
+  it("mostra a visão geral, navega para Parceiros e faz logout", async () => {
+    const user = userEvent.setup();
+    localStorage.setItem("metodo-anywhere:demo-admin-session", "demo-session");
+    renderPage(<DemoAdminPage />);
+
     expect(screen.getByText("Visualizações (30 dias)")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Parceiros" }));
@@ -84,6 +119,14 @@ describe("demo — dashboard administrativo", () => {
     expect(
       screen.getAllByLabelText(/Situação da avaliação \(demo\)/).length,
     ).toBeGreaterThan(0);
+
+    await user.click(
+      screen.getByRole("button", { name: /Sair da demonstração/ }),
+    );
+    expect(screen.getByLabelText("Usuário")).toBeInTheDocument();
+    expect(
+      localStorage.getItem("metodo-anywhere:demo-admin-session"),
+    ).toBeNull();
   });
 });
 
@@ -117,5 +160,30 @@ describe("demo — personalização de linguagem (i18next)", () => {
     expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("feminina");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("Conteúdo")).toBeInTheDocument();
+  });
+});
+
+describe("demo — Agenda da landing (fallback demonstrativo)", () => {
+  it("fallback tem no máximo 3 eventos futuros/em andamento, em ordem cronológica", () => {
+    const cards = getDemoFallbackCards();
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards.length).toBeLessThanOrEqual(3);
+    const keys = cards.map((card) => `${card.date}T${card.startTime}`);
+    expect(keys).toEqual([...keys].sort());
+  });
+
+  it("sem API real, exibe os cards fictícios identificados como demonstrativos", async () => {
+    renderPage(<AgendaHighlights />);
+
+    await waitFor(
+      () =>
+        expect(screen.getByText(/eventos demonstrativos/i)).toBeInTheDocument(),
+      { timeout: 15000 },
+    );
+    const list = screen.getByRole("list", { name: "Próximos eventos" });
+    expect(list.children.length).toBeLessThanOrEqual(3);
+    expect(
+      screen.getByRole("link", { name: /Ver todos os eventos/ }),
+    ).toHaveAttribute("href", "/eventos");
   });
 });

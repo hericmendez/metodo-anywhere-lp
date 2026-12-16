@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Button } from "@/components/ui/Button";
@@ -18,6 +18,8 @@ import {
   type DemoPartnerStatus,
   type DemoRegistration,
 } from "@/mocks/demo-data";
+
+import { useDemoAdminSession } from "./demo-auth";
 
 /**
  * Dashboard administrativo da DEMO.
@@ -39,6 +41,7 @@ const tabs: Array<{ id: TabId; label: string }> = [
 ];
 
 export function DemoAdminPage() {
+  const session = useDemoAdminSession();
   const [tab, setTab] = useState<TabId>("visao-geral");
   const [articles, setArticles] = useState<DemoArticle[]>(demoArticles);
   const [jobs, setJobs] = useState<DemoJob[]>(demoJobs);
@@ -67,6 +70,12 @@ export function DemoAdminPage() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen]);
 
+  // Sem sessão mockada: somente a tela de login (identidade do painel,
+  // sem header/footer públicos — a rota já está fora do PublicLayout).
+  if (!session.isAuthenticated) {
+    return <DemoAdminLoginScreen onLogin={session.login} />;
+  }
+
   return (
     <div className="admin-shell flex min-h-svh flex-col lg:flex-row">
       {/* Sidebar fixa (desktop) */}
@@ -75,7 +84,7 @@ export function DemoAdminPage() {
         className="admin-sidebar-surface sticky top-0 hidden h-svh w-72 shrink-0 flex-col gap-8 overflow-y-auto border-r border-latte/25 p-6 lg:flex"
       >
         <AdminBrand />
-        <AdminNav active={tab} onSelect={selectTab} />
+        <AdminNav active={tab} onSelect={selectTab} onLogout={session.logout} />
       </aside>
 
       {/* Barra superior (mobile) + drawer */}
@@ -130,7 +139,11 @@ export function DemoAdminPage() {
                 <X aria-hidden="true" className="size-6" />
               </button>
             </div>
-            <AdminNav active={tab} onSelect={selectTab} />
+            <AdminNav
+              active={tab}
+              onSelect={selectTab}
+              onLogout={session.logout}
+            />
           </aside>
         </>
       )}
@@ -220,7 +233,11 @@ function AdminBrand({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function AdminNav(props: { active: TabId; onSelect: (tab: TabId) => void }) {
+function AdminNav(props: {
+  active: TabId;
+  onSelect: (tab: TabId) => void;
+  onLogout?: () => void;
+}) {
   return (
     <nav aria-label="Seções do painel demonstrativo">
       <ul className="flex flex-col gap-1">
@@ -241,7 +258,112 @@ function AdminNav(props: { active: TabId; onSelect: (tab: TabId) => void }) {
           </li>
         ))}
       </ul>
+      {props.onLogout !== undefined && (
+        <button
+          type="button"
+          onClick={props.onLogout}
+          className="mt-6 flex min-h-11 w-full items-center gap-2 rounded-lg border border-latte/30 px-4 text-left font-text font-medium text-linho/85 transition-colors hover:bg-linho/10 hover:text-linho"
+        >
+          <LogOut aria-hidden="true" className="size-5" />
+          Sair da demonstração
+        </button>
+      )}
     </nav>
+  );
+}
+
+/**
+ * Tela de login MOCKADA do painel (sem backend, sem segurança real).
+ * Credenciais de demonstração verificadas localmente em `demo-auth.ts`;
+ * a senha nunca é persistida — só o indicador fictício de sessão.
+ */
+function DemoAdminLoginScreen(props: {
+  onLogin: (username: string, password: string) => boolean;
+}) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (props.onLogin(username, password)) {
+      setError(null);
+      return;
+    }
+    setError(
+      "Usuário ou senha incorretos para a demonstração. Tente admin / admin.",
+    );
+  };
+
+  return (
+    <div className="admin-shell flex min-h-svh items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
+        <AdminBrand />
+        <form
+          onSubmit={handleSubmit}
+          className="admin-card mt-8 flex flex-col gap-5 rounded-[var(--radius-card)] border border-latte/40 p-6 shadow-xl sm:p-8"
+          aria-describedby="demo-login-aviso"
+        >
+          <h1 className="font-title text-3xl font-medium text-linho">
+            Entrar no painel
+          </h1>
+          <p id="demo-login-aviso" className="text-sm text-linho/75">
+            Demonstração visual: autenticação fictícia, sem servidor e sem dados
+            reais. Credenciais da demo: usuário{" "}
+            <strong className="text-linho">admin</strong> · senha{" "}
+            <strong className="text-linho">admin</strong>.
+          </p>
+          <div>
+            <label
+              htmlFor="demo-login-usuario"
+              className="mb-1 block font-text text-sm font-medium text-latte"
+            >
+              Usuário
+            </label>
+            <input
+              id="demo-login-usuario"
+              name="username"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              className={inputClassName}
+              aria-invalid={error !== null}
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="demo-login-senha"
+              className="mb-1 block font-text text-sm font-medium text-latte"
+            >
+              Senha
+            </label>
+            <input
+              id="demo-login-senha"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className={inputClassName}
+              aria-invalid={error !== null}
+            />
+          </div>
+          {error !== null && (
+            <p role="alert" className="text-sm font-medium text-girassol">
+              {error}
+            </p>
+          )}
+          <Button type="submit" size="lg" className="w-full">
+            Entrar na demonstração
+          </Button>
+          <p className="text-center text-sm text-linho/60">
+            <Link to="/" className="underline-offset-4 hover:underline">
+              Voltar ao site
+            </Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 }
 

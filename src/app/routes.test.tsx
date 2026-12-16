@@ -4,15 +4,11 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 import { AppRoutes } from "./routes";
-import { Header } from "@/components/layout/Header";
 
 function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Header />
-      <main>
-        <AppRoutes />
-      </main>
+      <AppRoutes />
     </MemoryRouter>,
   );
 }

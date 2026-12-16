@@ -4,41 +4,30 @@ import { Reveal } from "@/components/animations/Reveal";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import type { PublicEvent } from "../../../../shared/events-contract";
-
 import { useEventsCalendar } from "../hooks/useEventsCalendar";
+import { getDemoFallbackCards, toRealAgendaCards } from "../lib/agenda-cards";
 import { formatLongDatePtBr, parseCivil } from "../lib/calendar-date";
 
-/** Quantidade máxima de cards na seção compacta da landing page. */
-const MAX_HIGHLIGHT_CARDS = 3;
-
 /**
- * Seção "Agenda" da landing page (refinamento da demo).
+ * Seção "Agenda" da landing page.
  *
- * Fonte de dados: a MESMA integração real das Fases 3/3.1
+ * Fonte primária: a integração real das Fases 3/3.1
  * (Google Sheets → Apps Script → `/api/events`), via `useEventsCalendar`.
- * Nenhum dado mockado entra aqui: em `vite dev` (sem `/api/*`) a seção
- * mostra o estado de erro com retry, como já fazia o calendário.
- *
- * Ordenação: o contrato público (`PublicEvent`) NÃO contém data de
- * inclusão/publicação do evento — apenas a data de realização (`date`) —
- * e o `updatedAt` da resposta é gerado pelo proxy a cada leitura, não é
- * um metadado confiável por evento. Por isso NÃO ordenamos por
- * "recência de inclusão" (seria inventar um critério): exibimos os
- * próximos eventos em ordem cronológica de realização (data + horário),
- * que é o critério que os dados realmente sustentam.
+ * Se a API responder com eventos, eles são exibidos. Se a API falhar/
+ * estiver indisponível — ou não houver eventos reais — a seção usa o
+ * FALLBACK demonstrativo (mocks já existentes), identificado de forma
+ * discreta, para a demo continuar apresentável. Os mocks nunca são
+ * apresentados como se viessem do Google Sheets. O serviço real,
+ * o contrato e o endpoint permanecem intocados.
  */
 export function AgendaHighlights() {
   const { visibleEventsByDate, state, retry } = useEventsCalendar();
 
-  const upcoming: PublicEvent[] = [...visibleEventsByDate.values()]
-    .flat()
-    .sort((a, b) =>
-      a.date === b.date
-        ? a.startTime.localeCompare(b.startTime)
-        : a.date.localeCompare(b.date),
-    )
-    .slice(0, MAX_HIGHLIGHT_CARDS);
+  const realCards = toRealAgendaCards([...visibleEventsByDate.values()].flat());
+  const usingDemoFallback = state !== "loading" && realCards.length === 0;
+  const fallbackCards = usingDemoFallback ? getDemoFallbackCards() : [];
+  const cards = realCards.length > 0 ? realCards : fallbackCards;
+  const showingDemo = realCards.length === 0 && cards.length > 0;
 
   return (
     <section id="agenda" aria-labelledby="agenda-title" className="bg-linho">
@@ -66,26 +55,30 @@ export function AgendaHighlights() {
             </div>
           )}
 
-          {state === "error" && (
-            <div
-              role="alert"
-              className="flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-8"
+          {showingDemo && (
+            <p
+              role="note"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-cafe"
             >
-              <h3 className="font-title text-3xl font-medium text-espresso">
-                Não foi possível atualizar a agenda agora.
-              </h3>
-              <p className="max-w-xl text-cafe">
-                Tente novamente em instantes. O restante da página continua
-                disponível normalmente.
-              </p>
-              <Button onClick={retry}>
-                <RefreshCw aria-hidden="true" className="size-4" />
-                Tentar novamente
-              </Button>
-            </div>
+              <span>
+                {state === "error"
+                  ? "A agenda real não respondeu neste ambiente — exibindo eventos demonstrativos (fictícios)."
+                  : "Nenhum evento real publicado no momento — exibindo eventos demonstrativos (fictícios)."}
+              </span>
+              {state === "error" && (
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="inline-flex min-h-11 items-center gap-2 font-medium text-espresso underline-offset-4 hover:underline"
+                >
+                  <RefreshCw aria-hidden="true" className="size-4" />
+                  Tentar carregar os eventos reais novamente
+                </button>
+              )}
+            </p>
           )}
 
-          {state === "success" && upcoming.length === 0 && (
+          {state !== "loading" && cards.length === 0 && (
             <p
               role="status"
               className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-8 text-lg text-cafe"
@@ -95,12 +88,12 @@ export function AgendaHighlights() {
             </p>
           )}
 
-          {state === "success" && upcoming.length > 0 && (
+          {cards.length > 0 && (
             <ul
               className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
               aria-label="Próximos eventos"
             >
-              {upcoming.map((event) => {
+              {cards.map((event) => {
                 const civil = parseCivil(event.date);
                 return (
                   <li
@@ -136,12 +129,11 @@ export function AgendaHighlights() {
                         {event.modality === "online" ? "Online" : "Presencial"}
                       </span>
                     </p>
-                    {event.description !== null &&
-                      event.description !== undefined && (
-                        <p className="line-clamp-3 text-cafe">
-                          {event.description}
-                        </p>
-                      )}
+                    {event.description !== null && (
+                      <p className="line-clamp-3 text-cafe">
+                        {event.description}
+                      </p>
+                    )}
                     <p className="mt-auto text-sm text-cafe">
                       Com{" "}
                       <span className="font-medium text-espresso">

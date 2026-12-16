@@ -19,6 +19,15 @@
     scroll-behavior: smooth;
   }
 
+  /*
+   * Offset dos destinos de âncora da landing sob o header sticky (68px):
+   * o título da seção não fica escondido atrás da navbar. Com
+   * `prefers-reduced-motion`, o bloco abaixo já força scroll instantâneo.
+   */
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
   body {
     margin: 0;
     background-color: var(--color-linho);

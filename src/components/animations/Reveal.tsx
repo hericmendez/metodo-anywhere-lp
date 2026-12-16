@@ -18,7 +18,7 @@ interface RevealProps {
   className?: string;
   /** Atraso em segundos (ex.: 0.08 para o elemento seguinte ao título). */
   delay?: number;
-  /** Deslocamento vertical inicial em px (padrão 20). */
+  /** Deslocamento vertical inicial em px (padrão 24). */
   y?: number;
   /** Fração visível para disparar (0.15–0.35, conforme o tamanho). */
   amount?: number;
@@ -28,7 +28,7 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 20,
+  y = 24,
   amount = 0.25,
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
@@ -39,7 +39,7 @@ export function Reveal({
       opacity: 1,
       y: 0,
       transition: {
-        duration: reduceMotion ? 0 : 0.6,
+        duration: reduceMotion ? 0 : 0.7,
         delay: reduceMotion ? 0 : delay,
         ease: MOTION_EASE,
       },
