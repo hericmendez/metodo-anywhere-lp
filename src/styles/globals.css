@@ -58,6 +58,16 @@
  * no canto superior direito escurecendo para espresso. Construído apenas
  * com os tokens oficiais (café/espresso), sem HEX novo.
  */
+/*
+ * Altura da Hero em tela cheia: 100svh (respeita a viewport pequena do
+ * mobile) com fallback 100vh onde svh não é suportado. É `min-height` —
+ * em telas baixas a Hero cresce além da viewport sem cortar conteúdo.
+ */
+.hero-viewport-height {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 .hero-brand-gradient {
   background:
     radial-gradient(

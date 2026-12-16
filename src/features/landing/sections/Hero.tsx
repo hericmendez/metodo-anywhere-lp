@@ -22,10 +22,10 @@ export function Hero() {
     <section
       id="hero"
       aria-labelledby="hero-title"
-      className="hero-brand-gradient relative -mt-[68px]"
+      className="hero-brand-gradient hero-viewport-height relative -mt-[68px] flex flex-col"
     >
-      <Container className="relative z-10">
-        <div className="flex flex-col items-center gap-8 pt-[124px] pb-32 text-center sm:gap-10 sm:pt-[148px] sm:pb-44">
+      <Container className="relative z-10 flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col items-center justify-center gap-8 pt-[124px] pb-32 text-center sm:gap-10 sm:pt-[148px] sm:pb-44">
           <Reveal amount={0.6}>
             <p className="rounded-full border border-girassol/70 px-5 py-2 font-text text-xs font-medium tracking-[0.3em] text-girassol uppercase sm:text-sm">
               Comunidade gratuita
