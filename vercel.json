@@ -1,4 +1,3 @@
 {
-  "$comment": "Homologação/desenvolvimento da Fase 3 apenas. Produção final será um VPS escolhido pela cliente; a lógica do endpoint vive em server/events e não depende desta configuração.",
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
