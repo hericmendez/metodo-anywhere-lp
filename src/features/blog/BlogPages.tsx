@@ -5,25 +5,19 @@ import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
-  demoArticleCategories,
-  demoArticles,
-  formatDemoDate,
-} from "@/mocks/demo-data";
+  blogArticles,
+  blogCategories,
+  findArticle,
+  formatContentDate,
+} from "@/features/content/content-registry";
 
-export const inputClassName =
-  "min-h-11 w-full rounded-lg border border-latte bg-linho px-3 py-2 font-text text-base text-espresso";
+import { inputClassName } from "@/components/ui/input-class";
 
-function DemoNotice() {
-  return (
-    <p
-      role="note"
-      className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-cafe"
-    >
-      Demonstração: textos fictícios, criados apenas para visualização. Na
-      plataforma real, os artigos virão dos arquivos publicados pela Thaíssa.
-    </p>
-  );
-}
+// Re-exportação por compatibilidade: o painel administrativo (intocado
+// nesta correção) importa inputClassName a partir deste módulo; os demais
+// consumidores usam @/components/ui/input-class diretamente (correção B5).
+// eslint-disable-next-line react-refresh/only-export-components
+export { inputClassName } from "@/components/ui/input-class";
 
 export function BlogListPage() {
   const [query, setQuery] = useState("");
@@ -31,11 +25,10 @@ export function BlogListPage() {
 
   const articles = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return demoArticles.filter((article) => {
-      if (article.status !== "publicado") return false;
+    return blogArticles.filter((article) => {
       if (category !== "todas" && article.category !== category) return false;
       if (normalized === "") return true;
-      return [article.title, article.summary, article.category]
+      return [article.title, article.description, article.category]
         .join(" ")
         .toLowerCase()
         .includes(normalized);
@@ -48,9 +41,8 @@ export function BlogListPage() {
         <SectionHeading
           eyebrow="Blog"
           title={<span id="blog-title">Dicas e novidades</span>}
-          description="Conteúdos sobre trabalho remoto, carreira e preparação para oportunidades — em breve reaproveitando o que a Thaíssa já publica na comunidade."
+          description="Conteúdos sobre trabalho remoto, carreira e preparação para oportunidades."
         />
-        <DemoNotice />
 
         <form
           className="grid gap-4 sm:grid-cols-[1fr_240px]"
@@ -87,7 +79,7 @@ export function BlogListPage() {
               className={inputClassName}
             >
               <option value="todas">Todas</option>
-              {demoArticleCategories.map((option) => (
+              {blogCategories.map((option) => (
                 <option key={option} value={option}>
                   {option}
                 </option>
@@ -108,11 +100,11 @@ export function BlogListPage() {
           >
             {articles.map((article) => (
               <li
-                key={article.id}
+                key={article.slug}
                 className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6"
               >
                 <p className="font-text text-sm font-medium tracking-wide text-cafe uppercase">
-                  {article.category} · {formatDemoDate(article.publishedAt)}
+                  {article.category} · {formatContentDate(article.date)}
                 </p>
                 <h2 className="font-title text-3xl leading-snug font-medium text-espresso">
                   <Link
@@ -122,7 +114,7 @@ export function BlogListPage() {
                     {article.title}
                   </Link>
                 </h2>
-                <p className="text-cafe">{article.summary}</p>
+                <p className="text-cafe">{article.description}</p>
                 <p className="mt-auto">
                   <Button to={`/blog/${article.slug}`} variant="secondary">
                     Ler artigo
@@ -139,9 +131,7 @@ export function BlogListPage() {
 
 export function BlogArticlePage() {
   const { slug } = useParams();
-  const article = demoArticles.find(
-    (item) => item.slug === slug && item.status === "publicado",
-  );
+  const article = findArticle(slug);
 
   return (
     <Container>
@@ -160,8 +150,8 @@ export function BlogArticlePage() {
               Artigo não encontrado
             </h1>
             <p className="text-lg text-cafe">
-              Este texto não existe na demonstração (ou é um rascunho, visível
-              só no painel).
+              Este texto não existe no blog. Confira o endereço ou volte à lista
+              de artigos.
             </p>
           </div>
         ) : (
@@ -170,8 +160,7 @@ export function BlogArticlePage() {
             className="flex flex-col gap-6"
           >
             <p className="font-text text-sm font-medium tracking-wide text-cafe uppercase">
-              {article.category} · {formatDemoDate(article.publishedAt)} ·{" "}
-              {article.views} visualizações (demonstração)
+              {article.category} · {formatContentDate(article.date)}
             </p>
             <h1
               id="artigo-titulo"
@@ -180,18 +169,14 @@ export function BlogArticlePage() {
               {article.title}
             </h1>
             <span aria-hidden="true" className="h-px w-16 bg-girassol" />
-            <p className="text-xl text-cafe">{article.summary}</p>
-            {article.body.map((paragraph) => (
-              <p
-                key={paragraph}
-                className="text-lg leading-relaxed text-espresso/90"
-              >
-                {paragraph}
-              </p>
-            ))}
+            <p className="text-xl text-cafe">{article.description}</p>
+            {/* HTML sanitizado no registry (lista de permissão de tags). */}
+            <div
+              className="flex flex-col gap-4 text-lg leading-relaxed text-espresso/90 [&_h2]:font-title [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:text-espresso [&_li]:ml-5 [&_ul]:list-disc"
+              dangerouslySetInnerHTML={{ __html: article.html }}
+            />
           </article>
         )}
-        <DemoNotice />
       </div>
     </Container>
   );

@@ -2,7 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
 /**
- * Personalização de linguagem da DEMO (branch demo/apresentacao-cliente).
+ * Personalização de linguagem dos textos flexionados.
  *
  * Fonte de verdade: PDFs de boas-vindas em docs/user/ (Homens/Mulheres).
  * Leitura integral dos dois documentos mostra que eles são idênticos,
@@ -14,7 +14,7 @@ import { initReactI18next } from "react-i18next";
  * as formulações já neutras do projeto e, nos trechos flexionados, usa
  * construções sem adjetivo de gênero (ex.: "por conta própria").
  *
- * Os idiomas do i18next são as próprias preferências da demo:
+ * Os idiomas do i18next são as preferências de linguagem:
  * "masculina" | "feminina" | "neutra" (não são locales de tradução).
  */
 export const LANGUAGE_PREFERENCES = [
@@ -24,7 +24,7 @@ export const LANGUAGE_PREFERENCES = [
 ] as const;
 export type LanguagePreference = (typeof LANGUAGE_PREFERENCES)[number];
 
-export const LANGUAGE_STORAGE_KEY = "metodo-anywhere:linguagem-demo";
+export const LANGUAGE_STORAGE_KEY = "metodo-anywhere:linguagem";
 
 export function isLanguagePreference(
   value: unknown,
@@ -88,7 +88,7 @@ void i18n.use(initReactI18next).init({
   // Leitura síncrona do localStorage ANTES do primeiro render (ver main.tsx):
   // a preferência já vale na primeira pintura, sem flash de outra versão.
   // Sem preferência salva, o padrão é "masculina" (textos já publicados);
-  // a escolha é solicitada pelo modal de boas-vindas da demo.
+  // a escolha é solicitada pelo modal de boas-vindas.
   lng: readStoredLanguagePreference() ?? "masculina",
   fallbackLng: "masculina",
   resources: {

@@ -22,7 +22,7 @@ const OPTION_LABELS: Record<LanguagePreference, string> = {
 };
 
 /**
- * Modal de escolha de linguagem da demo.
+ * Modal de escolha de linguagem.
  * Não pergunta gênero/identidade: apenas qual versão textual a pessoa prefere.
  * Aparece no primeiro acesso e pode ser reaberto a qualquer momento no cabeçalho.
  */

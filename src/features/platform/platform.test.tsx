@@ -1,15 +1,43 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BlogListPage } from "@/features/blog/BlogPages";
 import { DemoAdminPage } from "@/features/demo-admin/DemoAdminPage";
 import { JobsListPage } from "@/features/jobs/JobsPages";
 import { AgendaHighlights } from "@/features/calendar/components/AgendaHighlights";
-import { getDemoFallbackCards } from "@/features/calendar/lib/agenda-cards";
+import { toAgendaCards } from "@/features/calendar/lib/agenda-cards";
 import i18n, { LANGUAGE_STORAGE_KEY } from "@/i18n";
 import { LanguagePreferenceProvider } from "@/i18n/LanguagePreference";
+
+const loadEventsMock = vi.hoisted(() => vi.fn());
+
+vi.mock("@/features/calendar/services/events-service", () => ({
+  loadEvents: (...args: unknown[]) => loadEventsMock(...args),
+}));
+
+function relativeEvents() {
+  const iso = (days: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  };
+  return [0, 2, 5, 9].map((days, index) => ({
+    id: `evt-test-${index}`,
+    date: iso(days),
+    startTime: "19:00",
+    endTime: "20:00",
+    title: `Encontro de teste ${index + 1}`,
+    topic: "Carreira",
+    description: "Descrição do encontro de teste.",
+    speaker: "Thaíssa Ribeiro",
+    speakerDescription: null,
+    modality: "online",
+    participationUrl: null,
+  }));
+}
 
 function renderPage(ui: React.ReactElement) {
   return render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -20,14 +48,12 @@ afterEach(async () => {
   await i18n.changeLanguage("masculina");
 });
 
-describe("demo — blog (dados fictícios)", () => {
-  it("lista artigos publicados e filtra por categoria", async () => {
+describe("blog de dicas (conteúdo estático)", () => {
+  it("lista artigos publicados e filtra por categoria, sem aviso de demonstração", async () => {
     const user = userEvent.setup();
     renderPage(<BlogListPage />);
 
-    expect(
-      screen.getByText(/Demonstração: textos fictícios/),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Demonstração/)).toBeNull();
     expect(
       screen.getByRole("link", { name: /sinais para desconfiar/i }),
     ).toBeInTheDocument();
@@ -48,27 +74,28 @@ describe("demo — blog (dados fictícios)", () => {
   });
 });
 
-describe("demo — vagas (dados fictícios)", () => {
-  it("identifica empresas fictícias e filtra por área", async () => {
+describe("portal de vagas (conteúdo estático)", () => {
+  it("lista oportunidades publicadas e filtra por área, sem aviso de demonstração", async () => {
     const user = userEvent.setup();
     renderPage(<JobsListPage />);
 
-    expect(screen.getAllByText(/fictícias/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Demonstração/)).toBeNull();
     expect(screen.getAllByText("Aberta").length).toBeGreaterThan(0);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "oportunidade encontrada",
+    );
 
     await user.selectOptions(
       screen.getByLabelText("Área de atuação"),
-      "Vendas",
+      "Atendimento",
     );
-
     expect(screen.getByRole("status")).toHaveTextContent(
       "1 oportunidade encontrada",
     );
-    expect(screen.getByText("Expirada")).toBeInTheDocument();
   });
 });
 
-describe("demo — dashboard administrativo", () => {
+describe("painel administrativo (inalterado)", () => {
   it("exibe o login mockado, rejeita credenciais erradas e aceita admin/admin", async () => {
     const user = userEvent.setup();
     renderPage(<DemoAdminPage />);
@@ -130,7 +157,7 @@ describe("demo — dashboard administrativo", () => {
   });
 });
 
-describe("demo — personalização de linguagem (i18next)", () => {
+describe("personalização de linguagem (i18next)", () => {
   it("troca os textos flexionados entre masculina, feminina e neutra", async () => {
     await i18n.changeLanguage("masculina");
     expect(i18n.t("fechamentoTitulo")).toContain("sozinho");
@@ -163,24 +190,27 @@ describe("demo — personalização de linguagem (i18next)", () => {
   });
 });
 
-describe("demo — Agenda da landing (fallback demonstrativo)", () => {
-  it("fallback tem no máximo 3 eventos futuros/em andamento, em ordem cronológica", () => {
-    const cards = getDemoFallbackCards();
+describe("Agenda da landing (JSON local)", () => {
+  it("cards limitam a 3 eventos em ordem cronológica", () => {
+    const cards = toAgendaCards(relativeEvents() as never);
     expect(cards.length).toBeGreaterThan(0);
     expect(cards.length).toBeLessThanOrEqual(3);
     const keys = cards.map((card) => `${card.date}T${card.startTime}`);
     expect(keys).toEqual([...keys].sort());
   });
 
-  it("sem API real, exibe os cards fictícios identificados como demonstrativos", async () => {
+  it("exibe os próximos eventos do JSON local, sem aviso de demonstração", async () => {
+    loadEventsMock.mockReset();
+    loadEventsMock.mockImplementation(() => ({
+      ok: true,
+      data: { events: relativeEvents(), timeZone: "America/Sao_Paulo" },
+    }));
     renderPage(<AgendaHighlights />);
 
-    await waitFor(
-      () =>
-        expect(screen.getByText(/eventos demonstrativos/i)).toBeInTheDocument(),
-      { timeout: 15000 },
+    await waitFor(() =>
+      expect(screen.queryByText(/eventos demonstrativos/i)).toBeNull(),
     );
-    const list = screen.getByRole("list", { name: "Próximos eventos" });
+    const list = await screen.findByRole("list", { name: "Próximos eventos" });
     expect(list.children.length).toBeLessThanOrEqual(3);
     expect(
       screen.getByRole("link", { name: /Ver todos os eventos/ }),

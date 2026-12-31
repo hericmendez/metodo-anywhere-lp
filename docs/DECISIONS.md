@@ -78,8 +78,8 @@ Registro das decisões de produto e arquitetura estabelecidas até a preparaçã
 
 ## D-012 — Telefone do WhatsApp via variável pública
 
-**Status:** implementado na Fase 1; valor pendente de confirmação.
-**Decisão:** o telefone público do WhatsApp é lido de `VITE_WHATSAPP_PHONE` (`.env.local`, fora do Git), normalizado para dígitos e validado (55 + DDD + número) por `src/config/env.ts` com Zod. Ausente/inválido ⇒ nenhum link `wa.me` é gerado.
+**Status:** implementado na Fase 1; fonte atualizada pela correção B1 (auditoria pré-commit) — ver D-014.
+**Decisão:** o telefone público do WhatsApp é lido de `VITE_CLIENT_WHATSAPP` (`.env.local`, fora do Git), normalizado para dígitos e validado (55 + DDD + número) por `src/config/env.ts` com Zod. Ausente/inválido ⇒ nenhum link `wa.me` é gerado. (A variável legada `VITE_WHATSAPP_PHONE` não é mais lida.)
 **Consequência:** nenhum número dos PDFs é copiado para código ou repositório.
 
 ## D-013 — Wizard de parceiros implementado (Fase 4)
@@ -87,3 +87,9 @@ Registro das decisões de produto e arquitetura estabelecidas até a preparaçã
 **Status:** implementado na Fase 4; textos de consentimento provisórios.
 **Decisão:** estado local em React (sem persistência), validação Zod por etapa + schema completo na revisão, dois consentimentos explícitos não pré-marcados antes de gerar mensagem/link, Click to Chat via `src/config/env.ts` e botão "Copiar mensagem" com feedback acessível. Listas (links/temas) via textarea um-por-linha.
 **Consequência:** sem telefone configurado o envio fica indisponível na UI (cópia continua); textos de privacidade/regras aguardam aprovação final da Thaíssa para publicação.
+
+## D-014 — Conteúdo 100% estático e versionado (supersede D-002)
+
+**Status:** implementado na preparação para produção (01/01/2027).
+**Decisão:** sem Google Sheets/Apps Script/API externa ou backend. Eventos vivem em `src/data/events.json` (validado com Zod pelo contrato de `shared/events-contract.ts`); artigos do blog e vagas do portal são arquivos HTML em `src/content/{blog,jobs}/` descobertos por `import.meta.glob("?raw")` com metadados em comentário no topo do arquivo e HTML sanitizado por lista de permissão. Telefone público via `VITE_CLIENT_WHATSAPP` e link da comunidade via `VITE_COMMUNITY_URL` (ambas públicas, centralizadas em `src/config/env.ts`). Inscrição em eventos usa o mesmo Click to Chat do Wizard, sem armazenamento.
+**Consequência:** publicar conteúdo = editar arquivo versionado + novo build. O painel administrativo existente não foi alterado. Ver `docs/CONTENT_GUIDE.md`.

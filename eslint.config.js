@@ -6,7 +6,13 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(["dist", "coverage", "node_modules"]),
+  globalIgnores([
+    "dist",
+    "coverage",
+    "node_modules",
+    // Pasta de referência local (portfólio), ignorada pelo Git — ver .gitignore.
+    "dev-portfolio-v2-master",
+  ]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

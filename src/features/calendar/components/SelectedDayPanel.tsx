@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowUpRight,
   CalendarX2,
@@ -7,12 +8,19 @@ import {
   Radio,
 } from "lucide-react";
 
+import { clientWhatsappPhone } from "@/config/env";
+import { inputClassName } from "@/components/ui/input-class";
 import type { PublicEvent } from "../../../../shared/events-contract";
 import {
   formatLongDatePtBr,
   parseCivil,
   type CivilNow,
 } from "../lib/calendar-date";
+import {
+  buildEventRegistrationUrl,
+  validateEventRegistration,
+  type EventRegistrationErrors,
+} from "../lib/event-registration";
 import { getEventStatus } from "../lib/event-status";
 
 interface SelectedDayPanelProps {
@@ -23,13 +31,124 @@ interface SelectedDayPanelProps {
   hasAnyEventsInWindow: boolean;
 }
 
+/**
+ * Inscrição em um evento via WhatsApp: nome completo + e-mail, validação
+ * antes de abrir o Click to Chat. O visitante revisa e envia pelo próprio
+ * WhatsApp — a interface nunca afirma que a inscrição foi confirmada.
+ */
+function EventRegistrationForm({ event }: { event: PublicEvent }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [errors, setErrors] = useState<EventRegistrationErrors>({});
+  const phoneConfigured = clientWhatsappPhone.status === "configured";
+
+  const nameId = `inscricao-nome-${event.id}`;
+  const emailId = `inscricao-email-${event.id}`;
+  const nameErrorId = `${nameId}-erro`;
+  const emailErrorId = `${emailId}-erro`;
+
+  function handleSubmit(formEvent: React.FormEvent<HTMLFormElement>) {
+    formEvent.preventDefault();
+    const input = { name, email };
+    const validationErrors = validateEventRegistration(input);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    const url = buildEventRegistrationUrl(event.title, input);
+    if (url !== null) {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  if (!phoneConfigured) {
+    return (
+      <p role="status" className="text-sm text-cafe">
+        O canal de inscrição pelo WhatsApp ainda não está disponível. Tente de
+        novo em instantes.
+      </p>
+    );
+  }
+
+  return (
+    <form
+      className="mt-1 flex flex-col gap-3"
+      onSubmit={handleSubmit}
+      noValidate
+    >
+      <div>
+        <label
+          htmlFor={nameId}
+          className="mb-1 block font-text text-sm font-medium text-cafe"
+        >
+          Nome completo
+        </label>
+        <input
+          id={nameId}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          required
+          autoComplete="name"
+          aria-invalid={errors.name !== undefined}
+          aria-describedby={errors.name !== undefined ? nameErrorId : undefined}
+          className={inputClassName}
+        />
+        {errors.name !== undefined && (
+          <p
+            id={nameErrorId}
+            role="alert"
+            className="mt-1 text-sm text-red-800"
+          >
+            {errors.name}
+          </p>
+        )}
+      </div>
+      <div>
+        <label
+          htmlFor={emailId}
+          className="mb-1 block font-text text-sm font-medium text-cafe"
+        >
+          E-mail
+        </label>
+        <input
+          id={emailId}
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+          autoComplete="email"
+          aria-invalid={errors.email !== undefined}
+          aria-describedby={
+            errors.email !== undefined ? emailErrorId : undefined
+          }
+          className={inputClassName}
+        />
+        {errors.email !== undefined && (
+          <p
+            id={emailErrorId}
+            role="alert"
+            className="mt-1 text-sm text-red-800"
+          >
+            {errors.email}
+          </p>
+        )}
+      </div>
+      <button
+        type="submit"
+        className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-espresso px-5 font-text font-medium text-linho transition-colors hover:bg-cafe"
+      >
+        Tenho interesse — falar pelo WhatsApp
+      </button>
+      <p className="text-sm text-cafe">
+        Ao enviar, abriremos o WhatsApp com a mensagem pronta para você revisar
+        e enviar. Nenhum dado fica salvo neste site.
+      </p>
+    </form>
+  );
+}
+
 function EventItem({ event, now }: { event: PublicEvent; now: CivilNow }) {
   const status = getEventStatus(event, now);
-  const actionUrl = event.participationUrl ?? event.registrationUrl ?? null;
-  const actionLabel =
-    event.participationUrl !== null && event.participationUrl !== undefined
-      ? "Acessar encontro"
-      : "Inscrever-se";
+  const accessUrl = event.participationUrl ?? null;
 
   return (
     <article className="flex flex-col gap-2 border-t border-latte/70 py-4 first:border-t-0 first:pt-0">
@@ -62,14 +181,22 @@ function EventItem({ event, now }: { event: PublicEvent; now: CivilNow }) {
         {event.speakerDescription && <> · {event.speakerDescription}</>}
       </p>
 
-      {actionUrl !== null && (
+      {status === "ended" ? (
+        <p role="status" className="mt-1 text-sm text-cafe">
+          Este evento já foi encerrado.
+        </p>
+      ) : (
+        <EventRegistrationForm event={event} />
+      )}
+
+      {accessUrl !== null && (
         <a
-          href={actionUrl}
+          href={accessUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-espresso px-5 font-text font-medium text-linho transition-colors hover:bg-cafe"
+          className="mt-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-espresso px-5 font-text font-medium text-espresso transition-colors hover:bg-areia"
         >
-          {actionLabel}
+          Acessar encontro
           <ArrowUpRight aria-hidden="true" className="size-4" />
         </a>
       )}

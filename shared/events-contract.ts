@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * Contrato público da agenda — fonte única de verdade, compartilhada entre
- * o serviço server-side (`server/events`), o adaptador HTTP e o frontend.
+ * Contrato público da agenda — esquema Zod dos eventos, compartilhado
+ * entre o JSON local versionado (`src/data/events.json`) e o frontend.
  * Ver `docs/DATA_CONTRACTS.md`.
  *
  * Datas são datas CIVIS (`YYYY-MM-DD`) no fuso `America/Sao_Paulo` e
@@ -66,38 +66,14 @@ export const publicEventSchema = z.object({
   speakerDescription: z.string().nullable().optional(),
   modality: z.enum(["online", "presencial"]),
   participationUrl: httpsUrl,
-  registrationUrl: httpsUrl,
 });
 
 export type PublicEvent = z.infer<typeof publicEventSchema>;
 
-export const eventsResponseSchema = z.object({
-  events: z.array(publicEventSchema),
-  updatedAt: z.string(),
-  timeZone: z.literal(BUSINESS_TIME_ZONE),
-  range: z.object({
-    from: z.string().regex(civilDatePattern),
-    to: z.string().regex(civilDatePattern),
-  }),
-});
-
-export type EventsResponse = z.infer<typeof eventsResponseSchema>;
-
-export const eventsErrorSchema = z.object({
-  error: z.object({
-    code: z.enum([
-      "INVALID_RANGE",
-      "EVENT_SOURCE_UNAVAILABLE",
-      "EVENT_SOURCE_INVALID_RESPONSE",
-      "INTERNAL_ERROR",
-    ]),
-    message: z.string(),
-  }),
-});
-
-export type EventsErrorBody = z.infer<typeof eventsErrorSchema>;
-
 /** Janela pedida pelo frontend: exatamente 30 dias civis inclusivos. */
 export const CALENDAR_WINDOW_DAYS = 30;
-/** Tolerância máxima aceita pelo endpoint, inclusiva (30 pedidas + folga). */
-export const MAX_RANGE_DAYS = 31;
+
+// Removidos na correção B4 (auditoria pré-commit), sem consumidores no
+// projeto: eventsResponseSchema/eventsErrorSchema (contrato da antiga API
+// /api/events), MAX_RANGE_DAYS e o campo registrationUrl (inscrições são
+// via WhatsApp; participationUrl permanece para o acesso ao encontro).

@@ -25,7 +25,7 @@ describe("Landing page", () => {
     const headings = [
       "Quem vive o home office de verdade",
       "Home office não é bicho de sete cabeças",
-      "Tudo o que você precisa, num lugar só",
+      "Tudo o que você precisa, em um único lugar.",
       "Os 5 passos até a sua primeira vaga",
       "Sua segurança vem primeiro",
       "Claro desde o primeiro dia",
@@ -73,23 +73,32 @@ describe("Landing page", () => {
     expect(text).toMatch(/não precisa contratar nada/i);
   });
 
-  it("mantém os CTAs da comunidade indisponíveis enquanto o link não é confirmado", () => {
+  it("aponta os CTAs da comunidade para VITE_COMMUNITY_URL quando configurada", async () => {
+    const { communityUrl } = await import("@/config/env");
     renderLanding();
 
-    const ctas = screen.getAllByRole("button", {
-      name: /Entrar gratuitamente na comunidade/,
+    const links = screen.queryAllByRole("link", {
+      name: /Entrar.*comunidade/i,
     });
-    expect(ctas.length).toBeGreaterThanOrEqual(2);
-    for (const cta of ctas) {
-      expect(cta).toBeDisabled();
+
+    if (communityUrl !== null) {
+      expect(links.length).toBeGreaterThanOrEqual(2);
+      for (const link of links) {
+        expect(link).toHaveAttribute("href", communityUrl);
+      }
+      // Nenhum wa.me direto na landing: o canal público é o convite.
+      expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
+    } else {
+      const ctas = screen.getAllByRole("button", {
+        name: /Entrar gratuitamente na comunidade/,
+      });
+      expect(ctas.length).toBeGreaterThanOrEqual(2);
+      for (const cta of ctas) {
+        expect(cta).toBeDisabled();
+      }
+      expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
+      expect(document.querySelector('a[href*="chat.whatsapp.com"]')).toBeNull();
     }
-    // Nenhum link fictício para WhatsApp deve ser gerado:
-    expect(document.querySelector('a[href*="wa.me"]')).toBeNull();
-    expect(document.querySelector('a[href*="chat.whatsapp.com"]')).toBeNull();
-    expect(
-      screen.getAllByText(/link oficial da comunidade será publicado aqui/i)
-        .length,
-    ).toBeGreaterThanOrEqual(2);
   });
 
   it("abre e fecha o menu mobile com aria-expanded", async () => {

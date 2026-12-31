@@ -1,86 +1,96 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { EVENTS_FETCH_TIMEOUT_MS, fetchEvents } from "./events-service";
+import { loadEvents, parseEventsPayload } from "./events-service";
 
-/** fetch pendurado que só resolve quando o signal aborta (como a rede real). */
-function hangingFetch() {
-  return vi.fn(
-    (_url: unknown, init?: { signal?: AbortSignal }) =>
-      new Promise((_resolve, reject) => {
-        // fetch real rejeita de imediato se o signal já está abortado.
-        if (init?.signal?.aborted) {
-          reject(new Error("aborted"));
-          return;
-        }
-        init?.signal?.addEventListener("abort", () =>
-          reject(new Error("aborted")),
-        );
-      }),
-  );
+function payload(events: unknown[]) {
+  return { timeZone: "America/Sao_Paulo", events };
 }
 
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-});
+function event(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "evt-1",
+    date: "2027-01-15",
+    startTime: "19:00",
+    endTime: "20:00",
+    title: "Encontro de teste",
+    topic: "Carreira",
+    description: null,
+    speaker: "Thaíssa Ribeiro",
+    speakerDescription: null,
+    modality: "online",
+    participationUrl: null,
+    ...overrides,
+  };
+}
 
-describe("fetchEvents — timeout (M6)", () => {
-  it("aplica timeout de 10s mesmo sem signal externo", async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("fetch", hangingFetch());
-
-    const promise = fetchEvents("2027-01-15", "2027-02-13");
-    await vi.advanceTimersByTimeAsync(EVENTS_FETCH_TIMEOUT_MS);
-
-    await expect(promise).resolves.toEqual({
-      ok: false,
-      error: "unavailable",
-    });
-  });
-
-  it("aplica timeout mesmo com signal externo ainda não disparado", async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("fetch", hangingFetch());
-    const external = new AbortController();
-
-    const promise = fetchEvents("2027-01-15", "2027-02-13", external.signal);
-    await vi.advanceTimersByTimeAsync(EVENTS_FETCH_TIMEOUT_MS);
-
-    await expect(promise).resolves.toEqual({
-      ok: false,
-      error: "unavailable",
-    });
-    // O signal do chamador não foi disparado pelo timeout do cliente.
-    expect(external.signal.aborted).toBe(false);
-  });
-
-  it("cancelamento externo imediato resolve como indisponível sem esperar o timeout", async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal("fetch", hangingFetch());
-    const external = new AbortController();
-
-    const promise = fetchEvents("2027-01-15", "2027-02-13", external.signal);
-    external.abort();
-
-    await expect(promise).resolves.toEqual({
-      ok: false,
-      error: "unavailable",
-    });
-  });
-
-  it("signal externo já abortado não chama a rede", async () => {
-    const fetchMock = hangingFetch();
-    vi.stubGlobal("fetch", fetchMock);
-    const external = new AbortController();
-    external.abort();
-
-    const result = await fetchEvents(
+describe("parseEventsPayload — JSON local validado com Zod", () => {
+  it("aceita payload válido e filtra pela janela civil inclusiva", () => {
+    const result = parseEventsPayload(
+      payload([
+        event({ id: "antes", date: "2027-01-14" }),
+        event({ id: "dentro", date: "2027-01-15" }),
+        event({ id: "depois", date: "2027-02-14" }),
+      ]),
       "2027-01-15",
       "2027-02-13",
-      external.signal,
     );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.events.map((e) => e.id)).toEqual(["dentro"]);
+      expect(result.data.timeZone).toBe("America/Sao_Paulo");
+    }
+  });
 
-    expect(result).toEqual({ ok: false, error: "unavailable" });
-    expect(fetchMock).toHaveBeenCalled();
+  it("ordena por data e horário", () => {
+    const result = parseEventsPayload(
+      payload([
+        event({ id: "b", startTime: "21:00" }),
+        event({ id: "a", startTime: "19:00" }),
+      ]),
+      "2027-01-01",
+      "2027-01-31",
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.events.map((e) => e.id)).toEqual(["a", "b"]);
+    }
+  });
+
+  it("rejeita payload inválido (data inexistente, fuso errado, formato)", () => {
+    expect(
+      parseEventsPayload(
+        payload([event({ date: "2027-02-30" })]),
+        "2027-01-01",
+        "2027-01-31",
+      ).ok,
+    ).toBe(false);
+    expect(
+      parseEventsPayload(
+        { timeZone: "UTC", events: [] },
+        "2027-01-01",
+        "2027-01-31",
+      ).ok,
+    ).toBe(false);
+    expect(parseEventsPayload(null, "2027-01-01", "2027-01-31").ok).toBe(false);
+    expect(
+      parseEventsPayload(
+        payload([event({ startTime: "25:00" })]),
+        "2027-01-01",
+        "2027-01-31",
+      ).ok,
+    ).toBe(false);
+  });
+});
+
+describe("loadEvents — arquivo versionado", () => {
+  it("carrega src/data/events.json válido para a janela de lançamento", () => {
+    const result = loadEvents("2027-01-01", "2027-01-30");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.events.length).toBeGreaterThan(0);
+      for (const e of result.data.events) {
+        expect(e.date >= "2027-01-01" && e.date <= "2027-01-30").toBe(true);
+      }
+    }
   });
 });

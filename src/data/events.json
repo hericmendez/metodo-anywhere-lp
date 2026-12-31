@@ -1,0 +1,57 @@
+{
+  "timeZone": "America/Sao_Paulo",
+  "events": [
+    {
+      "id": "encontro-boas-vindas-2027-01-06",
+      "date": "2027-01-06",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "title": "Encontro de boas-vindas da comunidade",
+      "topic": "Comunidade",
+      "description": "Abertura do ciclo da comunidade: como funcionam os encontros, onde ficam as vagas compartilhadas e como aproveitar a troca com as demais participantes e participantes.",
+      "speaker": "Thaíssa Ribeiro",
+      "speakerDescription": "Criadora do Método Anywhere",
+      "modality": "online",
+      "participationUrl": null
+    },
+    {
+      "id": "curriculo-revisao-2027-01-13",
+      "date": "2027-01-13",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "title": "Currículo para vagas remotas: revisão ao vivo",
+      "topic": "Carreira",
+      "description": "Revisão coletiva de currículos de participantes (com autorização), mostrando o que ajustar para cada tipo de vaga remota.",
+      "speaker": "Thaíssa Ribeiro",
+      "speakerDescription": "Criadora do Método Anywhere",
+      "modality": "online",
+      "participationUrl": null
+    },
+    {
+      "id": "onde-procurar-vagas-2027-01-20",
+      "date": "2027-01-20",
+      "startTime": "19:30",
+      "endTime": "20:30",
+      "title": "Onde procurar vagas remotas: plataformas e alertas",
+      "topic": "Mercado de trabalho",
+      "description": "Mapa de plataformas e páginas de carreiras com vagas frequentes, e como configurar alertas de busca que funcionam.",
+      "speaker": "Thaíssa Ribeiro",
+      "speakerDescription": "Criadora do Método Anywhere",
+      "modality": "online",
+      "participationUrl": null
+    },
+    {
+      "id": "entrevista-online-2027-01-27",
+      "date": "2027-01-27",
+      "startTime": "19:00",
+      "endTime": "20:00",
+      "title": "Entrevista online: preparação técnica e comportamental",
+      "topic": "Desenvolvimento profissional",
+      "description": "Checklist técnico e comportamental para entrevistas por vídeo, com perguntas frequentes e como respondê-las com exemplos.",
+      "speaker": "Thaíssa Ribeiro",
+      "speakerDescription": "Criadora do Método Anywhere",
+      "modality": "online",
+      "participationUrl": null
+    }
+  ]
+}

@@ -271,7 +271,7 @@ schema completo na revisão, sem persistência/banco/analytics):
   os apresenta como política definitiva.
 - A mensagem é montada somente após o schema completo validar **e** os dois
   consentimentos serem marcados; “Enviar pelo WhatsApp” vira link
-  `wa.me` apenas nesse ponto. Sem `VITE_WHATSAPP_PHONE` válido, nenhum link
+  `wa.me` apenas nesse ponto. Sem `VITE_CLIENT_WHATSAPP` válido, nenhum link
   é gerado (nota de indisponibilidade na tela) e copiar continua disponível.
 - “Copiar mensagem” usa a Clipboard API com feedback `aria-live` de sucesso
   ou falha honesta; copiar não limpa o formulário.

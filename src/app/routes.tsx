@@ -3,8 +3,8 @@ import { Route, Routes } from "react-router-dom";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { routes } from "@/config/site";
 import { BlogArticlePage, BlogListPage } from "@/features/blog/BlogPages";
+import { EventsPage } from "@/features/calendar/components/EventsPage";
 import { DemoAdminPage } from "@/features/demo-admin/DemoAdminPage";
-import { DemoEventsPage } from "@/features/demo-events/DemoEventsPage";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { JobDetailPage, JobsListPage } from "@/features/jobs/JobsPages";
 import { PartnerWizardPage } from "@/features/partner-wizard/components/PartnerWizardPage";
@@ -13,6 +13,7 @@ import { PartnerWizardPage } from "@/features/partner-wizard/components/PartnerW
  * Rotas públicas sob `PublicLayout` (header/footer públicos).
  * `/demo-admin` fica FORA desse layout: o painel tem sidebar própria,
  * sem navbar horizontal nem footer públicos (login incluso).
+ * O painel administrativo não foi alterado por esta integração.
  */
 export function AppRoutes() {
   return (
@@ -24,7 +25,7 @@ export function AppRoutes() {
         <Route path={routes.blogArticle} element={<BlogArticlePage />} />
         <Route path={routes.jobs} element={<JobsListPage />} />
         <Route path={routes.jobDetail} element={<JobDetailPage />} />
-        <Route path={routes.demoEvents} element={<DemoEventsPage />} />
+        <Route path={routes.events} element={<EventsPage />} />
         <Route path="*" element={<LandingPage />} />
       </Route>
       <Route path={routes.demoAdmin} element={<DemoAdminPage />} />

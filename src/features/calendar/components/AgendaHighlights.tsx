@@ -4,30 +4,21 @@ import { Reveal } from "@/components/animations/Reveal";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { routes } from "@/config/site";
 import { useEventsCalendar } from "../hooks/useEventsCalendar";
-import { getDemoFallbackCards, toRealAgendaCards } from "../lib/agenda-cards";
+import { toAgendaCards } from "../lib/agenda-cards";
 import { formatLongDatePtBr, parseCivil } from "../lib/calendar-date";
 
 /**
- * Seção "Agenda" da landing page.
- *
- * Fonte primária: a integração real das Fases 3/3.1
- * (Google Sheets → Apps Script → `/api/events`), via `useEventsCalendar`.
- * Se a API responder com eventos, eles são exibidos. Se a API falhar/
- * estiver indisponível — ou não houver eventos reais — a seção usa o
- * FALLBACK demonstrativo (mocks já existentes), identificado de forma
- * discreta, para a demo continuar apresentável. Os mocks nunca são
- * apresentados como se viessem do Google Sheets. O serviço real,
- * o contrato e o endpoint permanecem intocados.
+ * Seção "Agenda" da landing page: próximos eventos dos próximos 30 dias,
+ * lidos do JSON local versionado (`src/data/events.json`) via
+ * `useEventsCalendar`. Sem eventos ou com dados inválidos, exibe estados
+ * próprios (vazio/erro com retry) — nunca dados substitutos.
  */
 export function AgendaHighlights() {
   const { visibleEventsByDate, state, retry } = useEventsCalendar();
 
-  const realCards = toRealAgendaCards([...visibleEventsByDate.values()].flat());
-  const usingDemoFallback = state !== "loading" && realCards.length === 0;
-  const fallbackCards = usingDemoFallback ? getDemoFallbackCards() : [];
-  const cards = realCards.length > 0 ? realCards : fallbackCards;
-  const showingDemo = realCards.length === 0 && cards.length > 0;
+  const cards = toAgendaCards([...visibleEventsByDate.values()].flat());
 
   return (
     <section id="agenda" aria-labelledby="agenda-title" className="bg-linho">
@@ -55,30 +46,24 @@ export function AgendaHighlights() {
             </div>
           )}
 
-          {showingDemo && (
+          {state === "error" && (
             <p
-              role="note"
+              role="alert"
               className="flex flex-wrap items-center gap-3 rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-cafe"
             >
-              <span>
-                {state === "error"
-                  ? "A agenda real não respondeu neste ambiente — exibindo eventos demonstrativos (fictícios)."
-                  : "Nenhum evento real publicado no momento — exibindo eventos demonstrativos (fictícios)."}
-              </span>
-              {state === "error" && (
-                <button
-                  type="button"
-                  onClick={retry}
-                  className="inline-flex min-h-11 items-center gap-2 font-medium text-espresso underline-offset-4 hover:underline"
-                >
-                  <RefreshCw aria-hidden="true" className="size-4" />
-                  Tentar carregar os eventos reais novamente
-                </button>
-              )}
+              <span>Não foi possível carregar a agenda agora.</span>
+              <button
+                type="button"
+                onClick={retry}
+                className="inline-flex min-h-11 items-center gap-2 font-medium text-espresso underline-offset-4 hover:underline"
+              >
+                <RefreshCw aria-hidden="true" className="size-4" />
+                Tentar novamente
+              </button>
             </p>
           )}
 
-          {state !== "loading" && cards.length === 0 && (
+          {state !== "loading" && state !== "error" && cards.length === 0 && (
             <p
               role="status"
               className="rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-8 text-lg text-cafe"
@@ -150,7 +135,7 @@ export function AgendaHighlights() {
           )}
 
           <div className="flex justify-center">
-            <Button to="/eventos" variant="secondary" size="lg">
+            <Button to={routes.events} variant="secondary" size="lg">
               Ver todos os eventos
             </Button>
           </div>

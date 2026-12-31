@@ -33,7 +33,7 @@ export function Footer() {
             <p className="text-sm tracking-wide text-linho/70">
               © {currentYear} {site.founder} · {site.founderRole}
             </p>
-            {/* Preferência de linguagem: acesso discreto no rodapé (refinamento da demo). */}
+            {/* Preferência de linguagem: acesso discreto no rodapé. */}
             <button
               type="button"
               onClick={() => language?.openChooser()}

@@ -2,18 +2,16 @@
 
 ## 1. Objetivo
 
-Documentar requisitos de publicação da React SPA e da rota de leitura da agenda. O provedor ainda não foi escolhido; este documento evita acoplamento prematuro a uma plataforma.
+Documentar requisitos de publicação da React SPA 100% estática (sem backend nem API). O build acontece no provedor a partir do repositório; este documento evita acoplamento desnecessário a uma plataforma específica.
 
 ## 2. Requisitos do provedor
 
 O provedor escolhido deve suportar:
 
-- hospedagem de SPA Vite;
-- fallback de rotas para `index.html`, para que `/seja-parceiro` funcione ao recarregar;
+- hospedagem de SPA Vite (build estático);
+- fallback de rotas para `index.html`, para que `/seja-parceiro`, `/blog/:slug`, `/vagas/:slug` e `/eventos` funcionem ao recarregar;
 - HTTPS;
-- funções serverless ou mecanismo equivalente, caso seja adotado o proxy `/api/events`;
-- variáveis de ambiente server-side;
-- cache/revalidação, se disponíveis;
+- variáveis públicas de build `VITE_COMMUNITY_URL` e `VITE_CLIENT_WHATSAPP` (não há variáveis de servidor nesta implementação);
 - logs operacionais sem registrar dados pessoais.
 
 A escolha deve considerar custo, simplicidade, limites gratuitos, facilidade de manutenção e compatibilidade com o ambiente do projeto.
@@ -26,7 +24,7 @@ Manter, quando viável:
 - preview/homologação;
 - produção.
 
-A planilha de teste e o endpoint de homologação devem ser separados da planilha real até a validação.
+Não há ambientes de dados distintos: o conteúdo (artigos, vagas e eventos) é o versionado no repositório, e mudanças só vão a produção com novo build.
 
 ## 4. Configuração
 
@@ -37,11 +35,11 @@ Exemplos de configurações públicas:
 - telefone público do WhatsApp;
 - links sociais aprovados.
 
-Exemplo de configuração server-side, se proxy existir:
-
-- `GOOGLE_APPS_SCRIPT_URL` — URL de implantação do Web App.
-
-Não publicar o valor de `GOOGLE_APPS_SCRIPT_URL` no bundle se a arquitetura exigir que permaneça server-side. Não colocar tokens/credenciais em variáveis `VITE_*`.
+As únicas variáveis são as públicas `VITE_COMMUNITY_URL` e
+`VITE_CLIENT_WHATSAPP` (ver `.env.example`), configuradas no provedor
+como variáveis de **build**. Não colocar tokens/credenciais em
+variáveis `VITE_*` — elas são embutidas no bundle e visíveis aos
+visitantes.
 
 Os valores reais só devem ser configurados depois de confirmação e sem inseri-los neste documento versionado.
 
@@ -51,19 +49,21 @@ Configurar fallback para `index.html` em rotas da aplicação. Testar acesso dir
 
 Se a rota do Wizard for implementada por React Router, garantir que a plataforma sirva o shell da SPA nessa rota. Não presumir que o comportamento padrão do provedor resolve isso.
 
-## 6. API `/api/events`
+## 6. Sem API: agenda e conteúdo estáticos
 
-Se houver função serverless:
+Não existe endpoint `/api/events` nem função serverless nesta
+implementação:
 
-1. Validar `from` e `to`.
-2. Fazer chamada server-side ao Apps Script.
-3. Tratar respostas não-2xx, timeout e JSON inválido.
-4. Validar e normalizar os eventos.
-5. Aplicar cache limitado (alvo inicial: até cinco minutos).
-6. Retornar apenas os campos públicos do contrato.
-7. Não registrar dados sensíveis.
+1. Os eventos vêm de `src/data/events.json` (validado com Zod em
+   build/teste; JSON inválido falha explicitamente).
+2. Artigos e vagas são HTML versionado em `src/content/`; arquivo com
+   metadados inválidos falha o build/testes em vez de desaparecer.
+3. Inscrições e Wizard apenas montam mensagens e abrem o WhatsApp —
+   nenhuma persistência no servidor.
 
-Se o provedor escolhido não oferecer função adequada, reavaliar a integração antes de substituir o requisito por chamada direta do browser. A prova técnica deve demonstrar CORS, redirects, cache e privacidade.
+> **Histórico (superseded):** este documento descreveu uma API
+> `/api/events` sobre Google Apps Script/planilha com proxy server-side.
+> Substituída pela decisão D-014; a integração foi removida.
 
 ## 7. Checklist pré-publicação
 
@@ -72,13 +72,11 @@ Se o provedor escolhido não oferecer função adequada, reavaliar a integraçã
 - [ ] Testes executados.
 - [ ] Fallback SPA validado.
 - [ ] Rota `/seja-parceiro` abre diretamente e sobrevive a refresh.
-- [ ] `/api/events` responde corretamente em produção, se existir.
-- [ ] Variáveis de ambiente configuradas no ambiente correto.
+- [ ] Variáveis públicas de build (`VITE_COMMUNITY_URL`, `VITE_CLIENT_WHATSAPP`) configuradas no provedor.
 - [ ] Nenhum segredo presente no bundle.
-- [ ] Planilha de produção e permissões conferidas.
 - [ ] Telefone e links oficiais confirmados.
-- [ ] Eventos reais revisados pela Thaíssa.
-- [ ] Links de participação/inscrição testados.
+- [ ] Eventos reais revisados pela Thaíssa (substituir placeholders de `src/data/events.json`).
+- [ ] Links de participação testados; vaga-modelo substituída/removida.
 - [ ] Agenda funciona com lista vazia e com erro.
 - [ ] Wizard gera mensagem correta.
 - [ ] WhatsApp abre com mensagem codificada e envio manual.
@@ -104,8 +102,23 @@ Não realizar deploy, promoção, rollback, alteração remota ou configuração
 
 ## 9. Pós-publicação
 
-- Conferir se a planilha continua publicando os dados.
-- Conferir se o cache expira conforme esperado.
-- Conferir se o caminho `/seja-parceiro` funciona por acesso direto.
+- Conferir se o conteúdo publicado corresponde ao commit em produção.
+- Conferir se `/seja-parceiro`, `/eventos`, `/blog/:slug` e `/vagas/:slug` funcionam por acesso direto.
 - Não enviar mensagens reais de teste à Thaíssa sem combinar previamente.
 - Documentar qualquer incidente e evitar expor dados pessoais em logs ou relatórios.
+
+---
+
+## Atualização — conteúdo estático (produção 01/01/2027)
+
+Não há mais endpoint `/api/events`, funções server-side nem variáveis de
+servidor: a aplicação é uma SPA 100% estática. No provedor, basta:
+
+1. Build: `pnpm build` (ou comando equivalente do provedor).
+2. Variáveis públicas de build: `VITE_COMMUNITY_URL` e
+   `VITE_CLIENT_WHATSAPP` (ver `.env.example`). São embutidas no bundle —
+   sem elas, CTAs/formulários de WhatsApp ficam indisponíveis na UI.
+3. Fallback de SPA para `index.html` em todas as rotas (já em
+   `vercel.json` quando o provedor é a Vercel).
+
+Novas vagas/artigos/eventos exigem novo deploy. Ver `docs/CONTENT_GUIDE.md`.

@@ -1,87 +1,62 @@
+import { z } from "zod";
+
+import eventsData from "@/data/events.json";
+
 import {
-  eventsResponseSchema,
-  type EventsResponse,
+  BUSINESS_TIME_ZONE,
+  publicEventSchema,
+  type PublicEvent,
 } from "../../../../shared/events-contract";
 
 /**
- * Cliente da agenda: consome somente `GET /api/events` (contrato público).
- * O frontend nunca conhece a URL do Apps Script nem qualquer segredo.
+ * Fonte local da agenda: `src/data/events.json`, versionado no repositório.
+ * Adicionar um evento exige apenas editar o JSON e publicar uma nova
+ * versão — sem planilha, Apps Script, API externa ou backend. O arquivo
+ * é validado com Zod a cada carregamento; dado inválido vira estado de
+ * erro tratado pela UI (nunca quebra a página).
  */
 
-export type FetchEventsOutcome =
-  | { ok: true; data: EventsResponse }
-  | { ok: false; error: "unavailable" | "invalid_response" };
+const eventsFileSchema = z.object({
+  timeZone: z.literal(BUSINESS_TIME_ZONE),
+  events: z.array(publicEventSchema),
+});
 
-export const EVENTS_FETCH_TIMEOUT_MS = 10_000;
-
-/**
- * Combina o signal do chamador (cancelamento por desmontagem/substituição)
- * com um timeout próprio, sem depender de `AbortSignal.any`:
- * o que disparar primeiro vence; o timer é sempre limpo ao final.
- */
-function combineWithTimeout(
-  external: AbortSignal | undefined,
-  timeoutMs: number,
-): { signal: AbortSignal; cleanup: () => void } {
-  const controller = new AbortController();
-
-  if (external?.aborted) {
-    controller.abort(external.reason);
-    return { signal: controller.signal, cleanup: () => undefined };
-  }
-
-  const onExternalAbort = () => controller.abort(external?.reason);
-  external?.addEventListener("abort", onExternalAbort, { once: true });
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  return {
-    signal: controller.signal,
-    cleanup: () => {
-      clearTimeout(timer);
-      external?.removeEventListener("abort", onExternalAbort);
-    },
-  };
+export interface LoadedEvents {
+  events: PublicEvent[];
+  timeZone: typeof BUSINESS_TIME_ZONE;
 }
 
-export async function fetchEvents(
+export type LoadEventsOutcome =
+  { ok: true; data: LoadedEvents } | { ok: false; error: "invalid_response" };
+
+/**
+ * Valida um payload bruto e devolve apenas os eventos dentro da janela
+ * civil `[from, to]` (inclusiva), em ordem de data/horário. Datas civis
+ * `YYYY-MM-DD` e horários `HH:mm` em `America/Sao_Paulo` (contrato).
+ */
+export function parseEventsPayload(
+  payload: unknown,
   from: string,
   to: string,
-  externalSignal?: AbortSignal,
-): Promise<FetchEventsOutcome> {
-  const query = new URLSearchParams({ from, to });
-  const { signal, cleanup } = combineWithTimeout(
-    externalSignal,
-    EVENTS_FETCH_TIMEOUT_MS,
-  );
-
-  let response: Response;
-  try {
-    response = await fetch(`/api/events?${query.toString()}`, {
-      headers: { Accept: "application/json" },
-      signal,
-    });
-  } catch {
-    // Timeout, cancelamento externo e falha de rede convergem para
-    // "indisponível": a UI mostra erro com retry, nunca fica carregando.
-    cleanup();
-    return { ok: false, error: "unavailable" };
-  }
-  cleanup();
-
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch {
-    return { ok: false, error: "invalid_response" };
-  }
-
-  if (!response.ok) {
-    return { ok: false, error: "unavailable" };
-  }
-
-  const parsed = eventsResponseSchema.safeParse(payload);
+): LoadEventsOutcome {
+  const parsed = eventsFileSchema.safeParse(payload);
   if (!parsed.success) {
     return { ok: false, error: "invalid_response" };
   }
-  return { ok: true, data: parsed.data };
+  const events = parsed.data.events
+    .filter((event) => event.date >= from && event.date <= to)
+    .sort((a, b) =>
+      a.date === b.date
+        ? a.startTime.localeCompare(b.startTime)
+        : a.date.localeCompare(b.date),
+    );
+  return {
+    ok: true,
+    data: { events, timeZone: parsed.data.timeZone },
+  };
+}
+
+/** Carrega a agenda local para a janela civil pedida. */
+export function loadEvents(from: string, to: string): LoadEventsOutcome {
+  return parseEventsPayload(eventsData, from, to);
 }

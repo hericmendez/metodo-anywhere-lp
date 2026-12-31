@@ -15,7 +15,7 @@ const anchorLinks = [
   { label: "Segurança", href: "#seguranca" },
 ] as const;
 
-const demoLinks = [
+const platformLinks = [
   { label: "Blog", to: routes.blog },
   { label: "Vagas", to: routes.jobs },
 ] as const;
@@ -90,7 +90,7 @@ export function Header() {
             >
               Seja parceiro
             </NavLink>
-            {demoLinks.map((link) => (
+            {platformLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -148,7 +148,7 @@ export function Header() {
             >
               Seja parceiro
             </NavLink>
-            {demoLinks.map((link) => (
+            {platformLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}

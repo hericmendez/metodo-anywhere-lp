@@ -16,7 +16,7 @@ import {
   type CivilNow,
 } from "../lib/calendar-date";
 import { getEventStatus, groupEventsByDate } from "../lib/event-status";
-import { fetchEvents } from "../services/events-service";
+import { loadEvents } from "../services/events-service";
 
 export type CalendarLoadState = "loading" | "success" | "error";
 
@@ -38,21 +38,18 @@ interface UseEventsCalendarResult {
 const TEMPORAL_REFRESH_MS = 60_000;
 
 /**
- * Estado do calendário: busca a janela de 30 dias em America/Sao_Paulo,
- * mantém seleção independente do hover e reclassifica eventos
- * (futuro/em andamento/encerrado) a cada minuto e ao voltar à aba —
- * sem refazer a consulta à API a cada atualização temporal.
+ * Estado do calendário: carrega a janela de 30 dias em America/Sao_Paulo
+ * do JSON local versionado, mantém seleção independente do hover e
+ * reclassifica eventos (futuro/em andamento/encerrado) a cada minuto e
+ * ao voltar à aba — sem recarregar os dados a cada atualização temporal.
  */
 export function useEventsCalendar(): UseEventsCalendarResult {
-  const [state, setState] = useState<CalendarLoadState>("loading");
-  const [events, setEvents] = useState<PublicEvent[]>([]);
   const [attempt, setAttempt] = useState(0);
   const [now, setNow] = useState<CivilNow>(() => nowCivil());
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     formatCivil(todayCivil()),
   );
   const [previewDate, setPreviewDate] = useState<string | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
   // Início da janela corrente (ISO civil). Só muda em retry manual ou na
   // virada do dia civil detectada pelo tick/visibilitychange (ver abaixo).
   const [windowStart, setWindowStart] = useState<string>(() =>
@@ -69,25 +66,19 @@ export function useEventsCalendar(): UseEventsCalendarResult {
 
   const grid = useMemo(() => buildGrid(windowDays), [windowDays]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    abortRef.current = controller;
-
+  // Fonte local versionada (`src/data/events.json`): leitura síncrona e
+  // validada, sem rede. `attempt` (retry/virada do dia) recarrega a janela;
+  // a derivação via useMemo evita estado duplicado do mesmo dado.
+  const loaded = useMemo(() => {
     const from = formatCivil(windowDays[0] as CivilDate);
     const to = formatCivil(windowDays[windowDays.length - 1] as CivilDate);
-
-    fetchEvents(from, to, controller.signal).then((result) => {
-      if (controller.signal.aborted) return;
-      if (result.ok) {
-        setEvents(result.data.events);
-        setState("success");
-      } else {
-        setState("error");
-      }
-    });
-
-    return () => controller.abort();
+    return loadEvents(from, to);
   }, [windowDays]);
+  const events: PublicEvent[] = useMemo(
+    () => (loaded.ok ? loaded.data.events : []),
+    [loaded],
+  );
+  const state: CalendarLoadState = loaded.ok ? "success" : "error";
 
   // Atualização temporal moderada: reclassifica eventos sem nova consulta,
   // EXCETO na virada do dia civil, quando a janela inteira muda de lugar.
@@ -111,7 +102,6 @@ export function useEventsCalendar(): UseEventsCalendarResult {
             formatCivil(addDays(start, CALENDAR_WINDOW_DAYS - 1)) >= previous;
           return within ? previous : todayIso;
         });
-        setState("loading");
         setAttempt((value) => value + 1);
       }
     };
@@ -127,11 +117,9 @@ export function useEventsCalendar(): UseEventsCalendarResult {
   }, []);
 
   const retry = useCallback(() => {
-    abortRef.current?.abort();
     const todayIso = formatCivil(todayCivil());
     windowStartRef.current = todayIso;
     setWindowStart(todayIso);
-    setState("loading");
     setPreviewDate(null);
     setSelectedDate(todayIso);
     setAttempt((value) => value + 1);

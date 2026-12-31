@@ -9,6 +9,10 @@ coverage/
 .env.*
 !.env.example
 
+# Referência de portfólio usada só para desenhar o blog — NÃO versionar
+dev-portfolio-v2-master/
+dev-portfolio-v2-master.zip
+
 # Materiais de referência locais — NÃO versionar (permanecem apenas no disco)
 # Pasta inteira da cliente: PDFs/PNG fornecidos, disponíveis só localmente.
 docs/user/

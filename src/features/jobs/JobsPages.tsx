@@ -4,32 +4,42 @@ import { Link, useParams } from "react-router-dom";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { inputClassName } from "@/features/blog/BlogPages";
 import {
-  demoJobStatusLabel,
-  demoJobs,
-  formatDemoDate,
-  type DemoJobStatus,
-} from "@/mocks/demo-data";
+  findJob,
+  formatContentDate,
+  jobEntries,
+  jobStatusLabel,
+  type JobEntry,
+  type JobStatus,
+} from "@/features/content/content-registry";
+import { inputClassName } from "@/components/ui/input-class";
 
-const statusClasses: Record<DemoJobStatus, string> = {
+const statusClasses: Record<JobStatus, string> = {
   aberta: "bg-girassol/25 text-espresso",
   encerrada: "bg-areia text-cafe",
   expirada: "bg-latte/40 text-cafe",
 };
 
-export function JobStatusBadge({ status }: { status: DemoJobStatus }) {
+export function JobStatusBadge({ status }: { status: JobStatus }) {
   return (
     <span
       className={`inline-flex rounded-full px-3 py-1 font-text text-sm font-medium ${statusClasses[status]}`}
     >
-      {demoJobStatusLabel(status)}
+      {jobStatusLabel[status]}
     </span>
   );
 }
 
 function unique(values: string[]): string[] {
   return [...new Set(values)].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
+function matchesJob(job: JobEntry, normalized: string): boolean {
+  if (normalized === "") return true;
+  return [job.title, job.company, job.role, job.area, job.description]
+    .join(" ")
+    .toLowerCase()
+    .includes(normalized);
 }
 
 export function JobsListPage() {
@@ -39,25 +49,21 @@ export function JobsListPage() {
   const [role, setRole] = useState("todas");
   const [fromDate, setFromDate] = useState("");
 
-  const areas = useMemo(() => unique(demoJobs.map((job) => job.area)), []);
+  const areas = useMemo(() => unique(jobEntries.map((job) => job.area)), []);
   const companies = useMemo(
-    () => unique(demoJobs.map((job) => job.company)),
+    () => unique(jobEntries.map((job) => job.company)),
     [],
   );
-  const roles = useMemo(() => unique(demoJobs.map((job) => job.role)), []);
+  const roles = useMemo(() => unique(jobEntries.map((job) => job.role)), []);
 
   const jobs = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return demoJobs.filter((job) => {
+    return jobEntries.filter((job) => {
       if (area !== "todas" && job.area !== area) return false;
       if (company !== "todas" && job.company !== company) return false;
       if (role !== "todas" && job.role !== role) return false;
-      if (fromDate !== "" && job.publishedAt < fromDate) return false;
-      if (normalized === "") return true;
-      return [job.title, job.company, job.role, job.area, job.description]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalized);
+      if (fromDate !== "" && job.date < fromDate) return false;
+      return matchesJob(job, normalized);
     });
   }, [query, area, company, role, fromDate]);
 
@@ -69,14 +75,6 @@ export function JobsListPage() {
           title={<span id="vagas-title">Oportunidades remotas</span>}
           description="Uma vitrine organizada das oportunidades compartilhadas com a comunidade — com busca e filtros combináveis."
         />
-        <p
-          role="note"
-          className="rounded-lg border border-girassol/60 bg-girassol/10 px-4 py-3 text-sm text-cafe"
-        >
-          Demonstração: empresas e vagas abaixo são <strong>fictícias</strong>,
-          criadas só para visualização — não são oportunidades abertas de
-          verdade.
-        </p>
 
         <form
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
@@ -141,8 +139,7 @@ export function JobsListPage() {
           {jobs.length}{" "}
           {jobs.length === 1
             ? "oportunidade encontrada"
-            : "oportunidades encontradas"}{" "}
-          (demonstração)
+            : "oportunidades encontradas"}
         </p>
 
         {jobs.length === 0 ? (
@@ -153,17 +150,17 @@ export function JobsListPage() {
         ) : (
           <ul
             className="grid gap-6 md:grid-cols-2"
-            aria-label="Vagas de demonstração"
+            aria-label="Vagas publicadas"
           >
             {jobs.map((job) => (
               <li
-                key={job.id}
+                key={job.slug}
                 className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-latte/60 bg-areia/40 p-6"
               >
                 <div className="flex items-start justify-between gap-3">
                   <h2 className="font-title text-2xl leading-snug font-medium text-espresso">
                     <Link
-                      to={`/vagas/${job.id}`}
+                      to={`/vagas/${job.slug}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {job.title}
@@ -175,12 +172,12 @@ export function JobsListPage() {
                   {job.company} · {job.role} · {job.modality} · {job.location}
                 </p>
                 <p className="text-sm text-cafe">
-                  Publicada em {formatDemoDate(job.publishedAt)} · candidaturas
-                  até {formatDemoDate(job.deadline)}
+                  Publicada em {formatContentDate(job.date)} · candidaturas até{" "}
+                  {formatContentDate(job.deadline)}
                 </p>
                 <p className="text-cafe">{job.description}</p>
                 <p className="mt-auto">
-                  <Button to={`/vagas/${job.id}`} variant="secondary">
+                  <Button to={`/vagas/${job.slug}`} variant="secondary">
                     Ver detalhes
                   </Button>
                 </p>
@@ -227,7 +224,7 @@ function FilterSelect(props: {
 
 export function JobDetailPage() {
   const { id } = useParams();
-  const job = demoJobs.find((item) => item.id === id);
+  const job = findJob(id);
 
   return (
     <Container>
@@ -246,7 +243,8 @@ export function JobDetailPage() {
               Vaga não encontrada
             </h1>
             <p className="text-lg text-cafe">
-              Esta oportunidade não existe na demonstração.
+              Esta oportunidade não existe no portal. Confira o endereço ou
+              volte à lista de vagas.
             </p>
           </div>
         ) : (
@@ -264,41 +262,33 @@ export function JobDetailPage() {
               <JobStatusBadge status={job.status} />
             </div>
             <p className="font-text text-lg text-cafe">
-              {job.company} (empresa fictícia de demonstração) · {job.role} ·
-              Área: {job.area} · {job.modality} · {job.location}
+              {job.company} · {job.role} · Área: {job.area} · {job.modality} ·{" "}
+              {job.location}
             </p>
             <p className="text-sm text-cafe">
-              Publicada em {formatDemoDate(job.publishedAt)} · candidaturas até{" "}
-              {formatDemoDate(job.deadline)}
+              Publicada em {formatContentDate(job.date)} · candidaturas até{" "}
+              {formatContentDate(job.deadline)}
             </p>
-            <h2 className="font-title text-2xl font-medium text-espresso">
-              Sobre a vaga
-            </h2>
-            <p className="text-lg leading-relaxed text-espresso/90">
-              {job.description}
-            </p>
-            <h2 className="font-title text-2xl font-medium text-espresso">
-              Requisitos
-            </h2>
-            <ul className="flex list-disc flex-col gap-2 pl-6 text-lg text-espresso/90">
-              {job.requirements.map((requirement) => (
-                <li key={requirement}>{requirement}</li>
-              ))}
-            </ul>
-            {job.status === "aberta" ? (
-              <p className="flex flex-col gap-2">
+            {/* HTML sanitizado no registry (lista de permissão de tags). */}
+            <div
+              className="flex flex-col gap-4 text-lg leading-relaxed text-espresso/90 [&_h2]:font-title [&_h2]:text-2xl [&_h2]:font-medium [&_h2]:text-espresso [&_li]:ml-5 [&_ul]:list-disc"
+              dangerouslySetInnerHTML={{ __html: job.html }}
+            />
+            {job.status === "aberta" && job.applyUrl !== null ? (
+              <p>
                 <Button href={job.applyUrl} size="lg">
-                  Candidatar-se (demonstração — link fictício)
+                  Candidatar-se
                 </Button>
-                <span className="text-sm text-cafe">
-                  Este botão aponta para example.org e não representa uma
-                  candidatura real.
-                </span>
+              </p>
+            ) : job.status === "aberta" ? (
+              <p role="status" className="text-lg text-cafe">
+                As candidaturas desta oportunidade são feitas pelos canais
+                indicados no texto acima.
               </p>
             ) : (
               <p role="status" className="text-lg text-cafe">
-                Esta vaga está {demoJobStatusLabel(job.status).toLowerCase()} na
-                demonstração e não aceita candidaturas.
+                Esta vaga está {jobStatusLabel[job.status].toLowerCase()} e não
+                aceita candidaturas.
               </p>
             )}
           </article>

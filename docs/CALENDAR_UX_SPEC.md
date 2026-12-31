@@ -159,8 +159,8 @@ Cada evento deve mostrar, quando disponível:
 A ação varia de acordo com os dados:
 
 - `participationUrl` presente: “Acessar encontro” ou rótulo validado.
-- `registrationUrl` presente e sem link de participação: “Inscrever-se”.
-- nenhum link: não exibir botão inativo; mostrar informação adequada, como “As informações de acesso serão divulgadas pela organização”, somente se essa orientação for confirmada.
+- inscrição: pelo formulário de interesse via WhatsApp (nome + e-mail), sem URL externa — o campo `registrationUrl` foi removido do contrato (correção B4/B-2).
+- nenhum link de participação: não exibir botão inativo; mostrar informação adequada, como “As informações de acesso serão divulgadas pela organização”, somente se essa orientação for confirmada.
 
 Não presumir que todos os eventos terão link aberto ou inscrição.
 

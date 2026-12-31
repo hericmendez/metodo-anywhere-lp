@@ -17,6 +17,9 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // Env jsdom lento em máquinas modestas: os fluxos com userEvent
+    // caractere a caractere excediam os 5s padrão sem falha de lógica.
+    testTimeout: 20_000,
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.{ts,tsx}"],
   },

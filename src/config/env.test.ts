@@ -1,8 +1,19 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizePhoneDigits, resolveWhatsAppPhone } from "./env";
+import {
+  normalizePhoneDigits,
+  resolveCommunityUrl,
+  resolveWhatsAppPhone,
+} from "./env";
 
 describe("resolveWhatsAppPhone", () => {
+  it("B1: sem VITE_CLIENT_WHATSAPP o estado é missing (nenhum fallback legado é lido)", () => {
+    // env.ts lê exclusivamente VITE_CLIENT_WHATSAPP; com ela ausente não há
+    // telefone configurado — a variável legada não ativa nenhum número.
+    expect(resolveWhatsAppPhone(undefined)).toEqual({ status: "missing" });
+    expect(resolveWhatsAppPhone("")).toEqual({ status: "missing" });
+  });
+
   it("retorna missing quando a variável não está definida", () => {
     expect(resolveWhatsAppPhone(undefined)).toEqual({ status: "missing" });
   });
@@ -32,6 +43,18 @@ describe("resolveWhatsAppPhone", () => {
 
   it("rejeita texto sem dígitos suficientes", () => {
     expect(resolveWhatsAppPhone("abc").status).toBe("invalid");
+  });
+});
+
+describe("resolveCommunityUrl", () => {
+  it("aceita URL HTTPS e rejeita ausente/httpa inválida", () => {
+    expect(
+      resolveCommunityUrl("https://chat.whatsapp.com/Cu0616LiAQU4simE2XJRRW"),
+    ).toBe("https://chat.whatsapp.com/Cu0616LiAQU4simE2XJRRW");
+    expect(resolveCommunityUrl(undefined)).toBeNull();
+    expect(resolveCommunityUrl("  ")).toBeNull();
+    expect(resolveCommunityUrl("http://chat.whatsapp.com/x")).toBeNull();
+    expect(resolveCommunityUrl("não é url")).toBeNull();
   });
 });
 

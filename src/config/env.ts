@@ -3,9 +3,10 @@ import { z } from "zod";
 /**
  * Configuração de ambiente do cliente.
  *
- * `VITE_WHATSAPP_PHONE` é uma variável PÚBLICA: é incorporada ao bundle e
- * pode ser vista por visitantes. Serve apenas para montar links públicos de
- * Click to Chat (`wa.me`). Nunca usar este mecanismo para segredos.
+ * Variáveis `VITE_*` são PÚBLICAS: são incorporadas ao bundle e podem ser
+ * vistas por visitantes. Servem apenas para montar links públicos
+ * (convite da comunidade e Click to Chat do WhatsApp). Nunca usar este
+ * mecanismo para segredos. Ver `.env.example`.
  */
 
 export type WhatsAppPhoneStatus =
@@ -53,23 +54,60 @@ export function resolveWhatsAppPhone(
   return { status: "configured", phoneDigits: parsed.data };
 }
 
-/** Telefone de WhatsApp resolvido a partir do ambiente atual. */
-export const whatsappPhone: WhatsAppPhoneStatus = resolveWhatsAppPhone(
-  import.meta.env.VITE_WHATSAPP_PHONE,
+/**
+ * Telefone público do WhatsApp da Thaíssa, usado em todos os Click to Chat
+ * (parceiros e inscrições em eventos). Fonte exclusiva:
+ * `VITE_CLIENT_WHATSAPP` (sem fallback para a variável legada
+ * `VITE_WHATSAPP_PHONE`, removida na correção B1 da auditoria).
+ */
+export const clientWhatsappPhone: WhatsAppPhoneStatus = resolveWhatsAppPhone(
+  import.meta.env.VITE_CLIENT_WHATSAPP,
+);
+
+/** Nome legado mantido para os consumidores existentes (Wizard). */
+export const whatsappPhone: WhatsAppPhoneStatus = clientWhatsappPhone;
+
+const communityUrlSchema = z.string().refine((value) => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}, "A URL da comunidade deve ser HTTPS.");
+
+/** Valida um valor bruto de `VITE_COMMUNITY_URL`; inválido/ausente vira `null`. */
+export function resolveCommunityUrl(raw: string | undefined): string | null {
+  if (raw === undefined || raw.trim() === "") return null;
+  const parsed = communityUrlSchema.safeParse(raw.trim());
+  return parsed.success ? parsed.data : null;
+}
+
+/** Link público de convite da comunidade gratuita (`VITE_COMMUNITY_URL`). */
+export const communityUrl: string | null = resolveCommunityUrl(
+  import.meta.env.VITE_COMMUNITY_URL,
 );
 
 /**
  * Monta a URL pública de Click to Chat, ou `null` quando o telefone não
- * está configurado/válido. A Fase 1 não monta mensagens funcionais — esta
- * função apenas garante que nenhum componente gerará link inválido.
+ * está configurado/válido. A codificação usa `encodeURIComponent`, como
+ * exigido pelo formato `https://wa.me/[telefone]?text=[mensagem]`.
  */
 export function buildWhatsAppUrl(message?: string): string | null {
-  if (whatsappPhone.status !== "configured") {
+  if (clientWhatsappPhone.status !== "configured") {
     return null;
   }
-  const url = new URL(`https://wa.me/${whatsappPhone.phoneDigits}`);
+  const base = `https://wa.me/${clientWhatsappPhone.phoneDigits}`;
   if (message !== undefined && message.trim() !== "") {
-    url.searchParams.set("text", message);
+    return `${base}?text=${encodeURIComponent(message)}`;
   }
-  return url.toString();
+  return base;
+}
+
+/** Variante explícita sobre um status já resolvido (testável sem env). */
+export function buildWhatsAppUrlForPhone(
+  phone: WhatsAppPhoneStatus,
+  message: string,
+): string | null {
+  if (phone.status !== "configured") return null;
+  return `https://wa.me/${phone.phoneDigits}?text=${encodeURIComponent(message)}`;
 }

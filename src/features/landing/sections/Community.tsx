@@ -46,7 +46,7 @@ export function Community() {
               eyebrow="A comunidade"
               title={
                 <span id="comunidade-title">
-                  Tudo o que você precisa, num lugar só
+                  Tudo o que você precisa, em um único lugar.
                 </span>
               }
               description="Quatro pilares sustentam a participação gratuita na comunidade — sem custo para entrar, sem obrigação de contratar qualquer serviço."

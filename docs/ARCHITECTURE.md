@@ -1,10 +1,17 @@
 # Architecture — Método Anywhere
 
+> **Atualização (preparação para produção):** a agenda não usa mais
+> Google Sheets/Apps Script/proxy — é o JSON local versionado
+> `src/data/events.json`; blog e vagas são HTML estático em
+> `src/content/`. Ver decisão D-014 em `docs/DECISIONS.md` e
+> `docs/CONTENT_GUIDE.md`. O restante deste documento segue válido
+> onde não conflitar com isso.
+
 ## 1. Diretrizes
 
 A aplicação é uma React SPA. A arquitetura deve permanecer pequena e explícita: o site é predominantemente informativo, e as duas funcionalidades interativas são a agenda e o Wizard.
 
-Não criar backend tradicional ou banco de dados para resolver problemas que Google Sheets, Apps Script e o próprio navegador podem resolver no MVP.
+Não criar backend tradicional ou banco de dados: o conteúdo público é estático e versionado no repositório (blog/vagas em HTML, agenda em JSON local), e as interações (Wizard e inscrições) apenas montam mensagens para o WhatsApp.
 
 ## 2. Stack-base
 
@@ -22,22 +29,22 @@ Não instalar todos os itens automaticamente. Primeiro inspecionar o repositóri
 ## 3. Visão de alto nível
 
 ```text
-Browser
+Browser (SPA 100% estática, sem backend)
   |
   +-- Landing Page
   |     +-- Seções institucionais
-  |     +-- CTAs
-  |     +-- EventsCalendar
-  |             |
-  |             +-- EventsService
-  |                     |
-  |                     +-- GET /api/events?from=...&to=...
-  |                              |
-  |                              +-- Função server-side / proxy (se necessária)
-  |                                       |
-  |                                       +-- Google Apps Script Web App
-  |                                                |
-  |                                                +-- Google Sheets
+  |     +-- CTAs (comunidade via VITE_COMMUNITY_URL)
+  |     +-- Agenda (próximos 30 dias)
+  |
+  +-- /eventos
+  |     +-- EventsCalendar lê src/data/events.json (validado com Zod)
+  |     +-- Inscrição por evento via WhatsApp (mensagem montada no cliente)
+  |
+  +-- /blog e /blog/:slug
+  |     +-- Artigos HTML em src/content/blog (registry + metadados Zod)
+  |
+  +-- /vagas e /vagas/:slug
+  |     +-- Oportunidades HTML em src/content/jobs (registry + metadados Zod)
   |
   +-- /seja-parceiro
         +-- PartnerWizard
@@ -47,55 +54,50 @@ Browser
                 +-- WhatsApp Click to Chat
 ```
 
-## 4. Decisão da integração da agenda
+## 4. Decisão da integração da agenda (arquitetura vigente)
 
-### Fonte de gerenciamento
+### Fonte e publicação dos dados
 
-Google Sheets é a interface de edição. Thaíssa não deve precisar acessar o repositório, editar JSON, abrir o Apps Script ou fazer deploy para atualizar eventos.
+A fonte dos eventos é o arquivo versionado `src/data/events.json`, com o
+contrato validado em runtime pelo esquema Zod de
+`shared/events-contract.ts` (`publicEventSchema`). Adicionar ou alterar
+um evento exige apenas editar esse arquivo e publicar uma nova versão
+(build) — sem planilha, Apps Script, proxy server-side ou qualquer
+serviço externo. Ver `docs/CONTENT_GUIDE.md` (§4) para o formato.
 
-### Publicação dos dados
+### Camada de leitura
 
-Google Apps Script lê a aba de eventos e fornece JSON público filtrado. A planilha não deve ser publicada com permissão geral de edição.
-
-### Camada intermediária
-
-A rota pública da SPA será `/api/events`. A implementação pode ser:
-
-- uma função serverless do provedor escolhido; ou
-- um endpoint equivalente disponibilizado pela plataforma.
-
-A função deve chamar o Apps Script no servidor e responder com JSON normalizado. Isso permite cache, normalização e isolamento do frontend em relação ao formato interno da planilha.
-
-Antes de finalizar a implementação, executar uma prova técnica que verifique:
-
-1. Publicação do Apps Script como Web App.
-2. Leitura server-to-server do endpoint.
-3. Comportamento de redirecionamentos/respostas do Apps Script.
-4. Tratamento de resposta inválida e indisponibilidade.
-5. Cache e atualização depois de alteração na planilha.
-
-Não presumir que CORS e redirecionamentos funcionarão em qualquer combinação de navegador e Apps Script. Se a chamada direta do browser for considerada, testá-la explicitamente. A preferência arquitetural é manter a URL do Apps Script fora do bundle público e utilizar um proxy server-side, caso o provedor ofereça funções.
+Não há endpoint HTTP: `src/features/calendar/services/events-service.ts`
+importa o JSON local, valida com Zod, filtra a janela civil pedida
+(`from`/`to` inclusivos, exatamente 30 dias) e ordena por data/horário.
+Payload inválido produz o estado de erro da UI (com retry), sem dados
+substitutos. Blog e vagas seguem o mesmo princípio estático: arquivos
+HTML em `src/content/{blog,jobs}/` descobertos por `import.meta.glob`,
+metadados validados com Zod no registry e HTML sanitizado com DOMPurify
+antes da renderização.
 
 ### Limites
 
-- O endpoint é somente leitura.
-- Nenhuma rota pública deve permitir alterar a planilha.
-- Não há autenticação na agenda pública.
-- Somente campos de publicação podem ser retornados.
-- Não incluir notas internas ou contatos privados na planilha de publicação.
+- Agenda pública somente leitura; não há autenticação nem escrita.
+- Somente campos públicos do contrato entram no JSON versionado.
+- Inscrições em eventos não são persistidas: o formulário monta a
+  mensagem e abre o Click to Chat do WhatsApp para envio manual.
+- Não incluir notas internas ou contatos privados no JSON público.
 
-## 5. Contrato de API
+> **Histórico (superseded):** uma arquitetura anterior previa Google
+> Sheets como interface de edição, com Google Apps Script publicando os
+> dados e um proxy server-side `/api/events`. Foi substituída pela
+> decisão D-014 (`docs/DECISIONS.md`) antes da produção; os arquivos
+> dessa integração foram removidos do repositório.
 
-Endpoint: `GET /api/events?from=YYYY-MM-DD&to=YYYY-MM-DD`.
+## 5. Contrato de dados da agenda (sem API)
 
-- `from`: início inclusivo.
-- `to`: fim inclusivo.
-- O frontend solicita exatamente a janela de 30 dias.
-- A API valida formato e intervalo, rejeitando ranges excessivos.
-- Resposta normalizada definida em `DATA_CONTRACTS.md`.
-- Cache sugerido: até 5 minutos, com possibilidade de revalidação manual.
-
-Não usar credenciais de acesso a planilhas no frontend. A URL do Apps Script, se tratada como configuração operacional, deve ser mantida no ambiente server-side quando houver proxy.
+Sem endpoint: o "contrato" é o arquivo `src/data/events.json`
+(`{ timeZone: "America/Sao_Paulo", events: [...] }`) validado por
+`publicEventSchema` em `shared/events-contract.ts` — formato e regras
+em `DATA_CONTRACTS.md` (§2–§3). A janela exibida é exatamente manter
+30 dias civis inclusivos a partir de hoje (fuso de negócio), calculada
+no cliente; eventos fora dela são filtrados pelo serviço local.
 
 ## 6. Data, hora e fuso
 
@@ -190,14 +192,14 @@ Centralizar:
 
 Não repetir telefone ou links em componentes. Não preencher valores não confirmados com dados inventados.
 
-As variáveis `VITE_*` são públicas. Nunca armazenar nelas senhas, tokens, chaves privadas ou credenciais Google.
+As variáveis `VITE_*` são públicas. Nunca armazenar nelas senhas, tokens ou chaves privadas. Nesta implementação não há variáveis de servidor nem segredos: apenas `VITE_COMMUNITY_URL` e `VITE_CLIENT_WHATSAPP` (ver `.env.example`).
 
 ## 10. Segurança e privacidade
 
-- Validar com Zod toda resposta recebida de endpoint externo.
+- Validar com Zod todo dado recebido do JSON local e os metadados do conteúdo estático.
 - Sanitizar/validar URLs e aceitar apenas HTTPS para links externos, salvo exceção explicitamente justificada.
-- Não renderizar conteúdo da planilha como HTML.
-- Tratar todos os textos externos como texto simples.
+- Renderizar o HTML de artigos/vagas somente após sanitização com DOMPurify (allowlist editorial); arquivos com metadados inválidos falham explicitamente no build/testes — nunca são ignorados silenciosamente.
+- Tratar textos do JSON de eventos como texto simples.
 - Não registrar dados pessoais do Wizard em logs ou analytics.
 - Não guardar o conteúdo do Wizard em localStorage por padrão.
 - Encaminhar dados ao WhatsApp somente após ação explícita do usuário e consentimento apresentado.
@@ -219,8 +221,8 @@ As variáveis `VITE_*` são públicas. Nunca armazenar nelas senhas, tokens, cha
 
 ## 12. Performance
 
-- Carregar eventos sob demanda quando a seção se aproxima da viewport, desde que isso não prejudique acessibilidade ou previsibilidade.
-- Evitar polling agressivo; intervalo inicial sugerido de cinco minutos e revalidação ao retornar à aba.
+- Os eventos são locais e síncronos (JSON versionado no bundle): não há polling nem revalidação de rede; a classificação temporal é recalculada a cada minuto e ao retornar à aba.
+- Evitar polling agressivo em qualquer integração futura.
 - Evitar bibliotecas grandes para gerar uma grade simples de 30 dias.
 - Otimizar imagens e carregar imagens secundárias sob demanda.
 - Evitar shifts de layout na agenda e no Wizard.

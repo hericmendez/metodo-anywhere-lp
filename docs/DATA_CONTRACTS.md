@@ -1,5 +1,13 @@
 # Data Contracts — Método Anywhere
 
+> **Atualização (preparação para produção):** não há mais API HTTP nem
+> leitura de planilha. Os eventos são o arquivo local versionado
+> `src/data/events.json`, validado pelo mesmo esquema Zod de
+> `shared/events-contract.ts` (campos e convenções abaixo seguem
+> válidos). As seções sobre endpoint/proxy estão superseded pela
+> decisão D-014 em `docs/DECISIONS.md`; operação em
+> `docs/CONTENT_GUIDE.md`.
+
 ## 1. Convenções
 
 - Interface e contratos internos em TypeScript.
@@ -29,7 +37,6 @@ export interface PublicEvent {
   speakerDescription?: string | null;
   modality: EventModality;
   participationUrl?: string | null;
-  registrationUrl?: string | null;
 }
 ```
 
@@ -42,45 +49,17 @@ export interface PublicEvent {
 - `description` pode ser omitida.
 - `modality` aceita apenas `online` ou `presencial`.
 - Links devem usar HTTPS e ser validados antes da publicação.
-- O frontend não deve renderizar HTML recebido da planilha.
+- O frontend não deve renderizar HTML a partir dos dados dos eventos: todo texto do evento é tratado como texto simples.
 
-## 3. Linha da planilha
+## 3. Arquivo local de eventos (`src/data/events.json`)
 
-A aba `Eventos` usa os cabeçalhos exatos:
-
-| Coluna | Tipo esperado | Obrigatório |
-|---|---|---|
-| `id` | texto | Sim |
-| `data` | `YYYY-MM-DD` | Sim |
-| `hora_inicio` | `HH:mm` | Sim |
-| `hora_fim` | `HH:mm` | Sim |
-| `titulo` | texto | Sim |
-| `tema` | texto | Sim |
-| `descricao` | texto | Não |
-| `especialista` | texto | Sim |
-| `especialista_descricao` | texto | Não |
-| `modalidade` | `online` ou `presencial` | Sim |
-| `link_participacao` | URL HTTPS | Não |
-| `link_inscricao` | URL HTTPS | Não |
-| `status` | `publicado`, `rascunho` ou `cancelado` | Sim |
-
-O mapeamento da planilha para `PublicEvent` deve ocorrer na camada de publicação, não nos componentes React.
-
-## 4. API de eventos
-
-### Requisição
-
-```http
-GET /api/events?from=2027-01-10&to=2027-02-08
-Accept: application/json
-```
-
-Datas acima são ilustrativas. O frontend calcula a janela atual no fuso configurado.
-
-### Resposta de sucesso
+Não há planilha nem API: os eventos são o arquivo versionado
+`src/data/events.json`, com a forma abaixo. Adicionar um evento é
+editar esse arquivo e publicar uma nova versão.
 
 ```json
 {
+  "timeZone": "America/Sao_Paulo",
   "events": [
     {
       "id": "event-001",
@@ -93,80 +72,46 @@ Datas acima são ilustrativas. O frontend calcula a janela atual no fuso configu
       "speaker": "Nome do especialista",
       "speakerDescription": "Especialidade opcional",
       "modality": "online",
-      "participationUrl": null,
-      "registrationUrl": null
+      "participationUrl": null
     }
-  ],
-  "updatedAt": "2027-01-10T12:00:00-03:00",
-  "timeZone": "America/Sao_Paulo",
-  "range": {
-    "from": "2027-01-10",
-    "to": "2027-02-08"
-  }
+  ]
 }
 ```
 
-Os conteúdos são exemplos de estrutura, não eventos reais.
+Os conteúdos são exemplos de estrutura, não eventos reais. O campo
+antigo `registrationUrl` foi removido do contrato (correção B4):
+inscrições são feitas pelo formulário que monta a mensagem de
+WhatsApp; `participationUrl` permanece para o acesso ao encontro.
+Não incluir campos privados ou notas internas no arquivo público.
 
-### Resposta de erro
+## 4. Leitura local e janela de 30 dias
 
-```json
-{
-  "error": {
-    "code": "EVENT_SOURCE_UNAVAILABLE",
-    "message": "Não foi possível consultar a agenda."
-  }
-}
-```
+- Não há requisição HTTP: o serviço local
+  (`src/features/calendar/services/events-service.ts`) importa o JSON,
+  valida com Zod e filtra a janela civil `[from, to]` inclusiva,
+  calculada no cliente a partir de hoje em `America/Sao_Paulo`
+  (exatamente 30 dias).
+- Eventos fora do intervalo são filtrados; a ordenação é por data e
+  horário.
+- Payload inválido (campo faltante, data inexistente, horário ou URL
+  fora do contrato) produz o estado de erro da agenda com retry — o
+  arquivo versionado é coberto por teste, então a falha aparece em
+  build/teste, não silenciosamente em produção.
 
-Não retornar stack traces, credenciais, planilha inteira ou informações internas ao cliente.
+## 5. Esquema Zod vigente
 
-### Regras da API
+O esquema real é `publicEventSchema` em
+`shared/events-contract.ts` (fonte única de verdade): datas civis
+`YYYY-MM-DD` com validação de existência real, horários `HH:mm` (24h),
+`modality` restrita a `online|presencial` e URLs apenas HTTPS
+(`participationUrl` anulável/opcional). Os antigos esquemas de resposta
+e erro da API (`eventsResponseSchema`/`eventsErrorSchema`) foram
+removidos por não terem consumidores (correção B4).
 
-- `from` e `to` são obrigatórios e devem ser datas ISO válidas.
-- `from` deve ser anterior ou igual a `to`.
-- O range aceito deve ser limitado (30 dias solicitado pelo frontend, tolerância máxima de 31 dias se necessária para validação inclusiva).
-- Retornar somente eventos com `status=publicado`.
-- Filtrar eventos fora do intervalo solicitado.
-- Ordenar por data e horário.
-- Ignorar ou reportar internamente linhas inválidas sem interromper toda a resposta, conforme decisão de observabilidade.
-- Não retornar campos privados ou status interno.
-
-## 5. Esquema Zod ilustrativo
-
-```ts
-import { z } from "zod";
-
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
-const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-
-export const publicEventSchema = z.object({
-  id: z.string().min(1),
-  date: z.string().regex(datePattern),
-  startTime: z.string().regex(timePattern),
-  endTime: z.string().regex(timePattern),
-  title: z.string().min(1),
-  topic: z.string().min(1),
-  description: z.string().nullable().optional(),
-  speaker: z.string().min(1),
-  speakerDescription: z.string().nullable().optional(),
-  modality: z.enum(["online", "presencial"]),
-  participationUrl: z.string().url().nullable().optional(),
-  registrationUrl: z.string().url().nullable().optional(),
-});
-
-export const eventsResponseSchema = z.object({
-  events: z.array(publicEventSchema),
-  updatedAt: z.string().datetime({ offset: true }),
-  timeZone: z.literal("America/Sao_Paulo"),
-  range: z.object({
-    from: z.string().regex(datePattern),
-    to: z.string().regex(datePattern),
-  }),
-});
-```
-
-O schema acima é referência. O agente deve ajustar a validação de URL para exigir HTTPS e validar datas reais, não apenas o formato textual.
+> **Histórico (superseded):** as seções anteriores deste documento
+> descreviam uma aba de planilha (`Eventos`) e a API `GET /api/events`
+> servida por proxy sobre Google Apps Script. Substituídas pela
+> decisão D-014; a integração foi removida do repositório.
 
 ## 6. Formulário de parceiro
 
@@ -217,21 +162,16 @@ Pode ficar no bundle cliente:
 - número público do WhatsApp;
 - configurações visuais não sensíveis.
 
-Deve permanecer server-side:
+Não há configuração server-side nesta implementação: nenhuma variável
+de servidor, credencial ou token é usada. As únicas variáveis são as
+públicas `VITE_COMMUNITY_URL` e `VITE_CLIENT_WHATSAPP` (ver
+`.env.example`) — nunca usar prefixo `VITE_` para segredos.
 
-- URL operacional do Apps Script, se o proxy for implementado;
-- credenciais e tokens, caso uma integração futura realmente exija.
+## 9. Erros e estados temporais (sem endpoint)
 
-Nunca usar prefixo `VITE_` para segredos.
-
-## 9. Códigos de erro do endpoint (Fase 3)
-
-| HTTP | `error.code` | Quando |
-|---|---|---|
-| 400 | `INVALID_RANGE` | `from`/`to` ausentes, malformados, inexistentes, invertidos ou intervalo > 31 dias |
-| 502 | `EVENT_SOURCE_UNAVAILABLE` | Apps Script inacessível, sem configuração server-side ou erro interno da fonte |
-| 502 | `EVENT_SOURCE_INVALID_RESPONSE` | Resposta da fonte fora do contrato público |
-| 500 | `INTERNAL_ERROR` | Falha inesperada do proxy (sem detalhes internos na resposta) |
+Não há códigos HTTP de endpoint: dado inválido no JSON local resulta
+no estado de erro da UI da agenda (com retry) e falha os testes/build
+sobre o arquivo versionado.
 
 Estados temporais derivados no cliente (não fazem parte do contrato):
 `upcoming`, `ongoing` ("Acontecendo agora"), `ended` (oculto no painel).

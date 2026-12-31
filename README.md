@@ -9,17 +9,16 @@ Este pacote contém a especificação inicial para desenvolver a landing page, o
 - `docs/ARCHITECTURE.md`: stack, limites arquiteturais, estrutura e qualidade.
 - `docs/CALENDAR_UX_SPEC.md`: comportamento e layout do calendário mobile-first.
 - `docs/DATA_CONTRACTS.md`: contratos de eventos, API e formulário.
-- `docs/GOOGLE_SHEETS_SETUP.md`: modelo da planilha e operação da agenda.
+- `docs/CONTENT_GUIDE.md`: como adicionar artigos, vagas e eventos (conteúdo estático versionado).
 - `docs/PARTNER_WIZARD.md`: etapas, validação e encaminhamento ao WhatsApp.
 - `docs/DEPLOYMENT.md`: requisitos e procedimento de publicação.
 - `docs/CONTENT_CHECKLIST.md`: conteúdo, ativos e confirmações necessárias.
 - `docs/DECISIONS.md`: decisões de produto e arquitetura registradas.
-- `scripts/google-apps-script/README.md`: orientação para o script que publicará a planilha.
 
 ## Como usar
 
 1. Copie `AGENTS.md` para a raiz do repositório.
-2. Copie `docs/` e `scripts/` para a raiz do projeto.
+2. Copie `docs/` para a raiz do projeto.
 3. Mantenha os PDFs de referência da cliente somente localmente em `docs/user/` (pasta ignorada pelo Git), conforme `AGENTS.md`.
 4. Peça ao agente para executar primeiro a Fase 0 do roadmap. Não peça implementação antes da auditoria e da resolução dos bloqueadores.
 
@@ -27,13 +26,13 @@ Este pacote contém a especificação inicial para desenvolver a landing page, o
 
 O calendário está definido como uma grade interativa de 30 dias, com painel à direita no desktop e abaixo no mobile. O Wizard de cinco etapas foi aprovado como direção de produto. Telefone, links, preços, regras comerciais atuais, conteúdo final e provedor de hospedagem ainda precisam de confirmação.
 
-Este repositório contém a aplicação (Fases 1–4 implementadas localmente: landing page, agenda e Wizard), sem credenciais, sem planilha real conectada e sem implantação publicada — a integração externa da agenda ainda aguarda homologação com serviços reais.
+Este repositório contém a aplicação preparada para produção: landing page, blog de dicas, portal de vagas, agenda pública e Wizard de parceiros — 100% estática, sem backend, banco de dados ou serviços externos (ver `docs/CONTENT_GUIDE.md`).
 
 ---
 
 ## Desenvolvimento (Fase 1 — Fundação)
 
-A aplicação foi inicializada na raiz deste projeto: React 19 + TypeScript (strict) + Vite, Tailwind CSS, React Router, Lucide React e Zod. A rota `/` é a landing page institucional completa (Fase 2, com a agenda da Fase 3) e `/seja-parceiro` é o Wizard de parceiros (Fase 4) — implementações locais, ainda sem homologação externa.
+A aplicação foi inicializada na raiz deste projeto: React 19 + TypeScript (strict) + Vite, Tailwind CSS, React Router, Lucide React e Zod. A rota `/` é a landing page (com a seção de agenda), `/eventos` é o calendário público, `/blog` e `/vagas` são os conteúdos estáticos e `/seja-parceiro` é o Wizard de parceiros.
 
 ### Pré-requisitos
 
@@ -44,7 +43,7 @@ A aplicação foi inicializada na raiz deste projeto: React 19 + TypeScript (str
 
 ```bash
 pnpm install
-cp .env.example .env.local   # preencha VITE_WHATSAPP_PHONE somente com o número confirmado
+cp .env.example .env.local   # VITE_COMMUNITY_URL e VITE_CLIENT_WHATSAPP (públicas)
 pnpm dev                     # http://localhost:5173
 ```
 
@@ -62,20 +61,24 @@ pnpm dev                     # http://localhost:5173
 
 ### Variáveis de ambiente
 
-- `VITE_WHATSAPP_PHONE` (pública): telefone do WhatsApp para links `wa.me`. Variáveis `VITE_*` entram no bundle do frontend — nunca use para segredos. Sem valor válido, a configuração retorna estado `missing`/`invalid` e nenhum link é gerado (ver `src/config/env.ts`).
-- Valores reais ficam em `.env.local` (ignorado pelo Git). Nunca versione telefones reais, tokens ou credenciais.
+- `VITE_COMMUNITY_URL` (pública): link de convite da comunidade gratuita, usado pelos CTAs da landing page.
+- `VITE_CLIENT_WHATSAPP` (pública): telefone do WhatsApp da Thaíssa para Click to Chat (`wa.me`) — Wizard de parceiros e inscrições em eventos. Fonte exclusiva (a antiga `VITE_WHATSAPP_PHONE` não é mais lida).
+- Variáveis `VITE_*` entram no bundle do frontend e são visíveis aos visitantes — nunca use para segredos. Sem valor válido, nenhum link é gerado e a UI mostra o canal como indisponível (ver `src/config/env.ts`).
+- Valores ficam em `.env.local` (ignorado pelo Git) e, em produção, nas variáveis de build do provedor. O modelo versionado é `.env.example`.
 
 ### Estrutura geral
 
 ```text
 src/
-  app/          rotas (/, /seja-parceiro)
+  app/          rotas (/, /seja-parceiro, /blog, /vagas, /eventos)
   components/   layout/ (Container, Header, Footer) e ui/ (Button, Card, SectionHeading)
   config/       site.ts, brand.ts (tokens do Manual de Marca), env.ts (variáveis)
+  content/      artigos (blog/) e vagas (jobs/) em HTML estático versionado
+  data/         events.json (agenda local validada com Zod)
+  features/     landing, calendar, blog, jobs, partner-wizard, content
   styles/       tokens.css (HEX oficiais) e globals.css (Tailwind + base)
   test/         setup do Vitest
-docs/           especificação técnica (preservada)
-scripts/        Google Apps Script da agenda (Code.gs) e seu harness de testes
+docs/           especificação técnica e guia de conteúdo
 ```
 
 Os PDFs de referência e o ZIP da documentação são **materiais locais ignorados pelo Git** (`.gitignore`) e não devem ser versionados.
@@ -87,12 +90,15 @@ pnpm test        # rotas, componentes fundamentais e validação de ambiente
 pnpm typecheck && pnpm lint && pnpm run build
 ```
 
-### Agenda (Fase 3)
+### Conteúdo estático e agenda
 
-A seção de agenda consome `GET /api/events?from=AAAA-MM-DD&to=AAAA-MM-DD`.
-A lógica server-side vive em `server/events/` (portátil para o VPS futuro),
-o adaptador de homologação em `api/events.ts` (Vercel) e o cliente em
-`src/features/calendar/`. Variáveis **somente servidor**: ver `.env.example`
-e o passo a passo em `docs/GOOGLE_SHEETS_SETUP.md` §11. Sem essas variáveis
-ou sem `vercel dev`, o endpoint não responde em `vite dev/preview` e a
-agenda exibe seu estado de erro com retry — sem dados fictícios.
+Blog (`/blog`), portal de vagas (`/vagas`) e agenda (`/eventos`) são
+100% locais e versionados — detalhes, metadados e limitações em
+[`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md):
+
+- artigos em `src/content/blog/*.html` e vagas em `src/content/jobs/*.html`
+  (listagem automática via `import.meta.glob("?raw")`, HTML sanitizado);
+- eventos em `src/data/events.json` (Zod, fuso `America/Sao_Paulo`),
+  janela móvel de 30 dias na grade interativa;
+- inscrição em evento via WhatsApp da cliente (`VITE_CLIENT_WHATSAPP`),
+  com o visitante revisando e enviando a mensagem — sem armazenamento.
